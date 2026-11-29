@@ -642,7 +642,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 46</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 47</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -696,6 +696,16 @@
           <option value="device">iPad voice</option>
         </select>
         <small>The cloud voice sounds natural. The iPad voice is free and works offline.</small>
+      </div>
+      <div class="field">
+        <label for="sLong">Long answers, such as Scripture readings</label>
+        <select id="sLong">
+          <option value="0">Always use the cloud voice</option>
+          <option value="400">iPad voice reads anything over about 400 characters</option>
+          <option value="800">iPad voice reads anything over about 800 characters</option>
+          <option value="1500">iPad voice reads anything over about 1,500 characters</option>
+        </select>
+        <small>DOT opens in her own voice, then the free iPad voice reads the rest. Saves ElevenLabs credits.</small>
       </div>
       <label class="check"><input id="sFx" type="checkbox"> System speaker effect (cloud voice)</label>
       <div class="field">
@@ -761,7 +771,7 @@
 <script>
 (() => {
   const KEY = "dot.v1";
-  const DEFAULTS = { workerUrl: "", accessCode: "", callsign: "Floyd", voiceURI: "", rate: 1, pitch: 0.9, autoSpeak: true, notes: "", engine: "cloud", fx: true, convo: false, stackOz: 32, stackGoal: 200, buyWindow: "1-8", premium: 5, dailyReport: true, palette: "holo", bible: "kjv", episodes: "Robert Smalls\nRobert Emmett Fletcher Jr.\nKate Warne\nBilly Mitchell\nEugene Bullard", watchlist: "BRK.B, VOO, VTI, QQQ, SCHD, NVDA, TSLA, SPCX", shares: {},
+  const DEFAULTS = { workerUrl: "", accessCode: "", callsign: "Floyd", voiceURI: "", rate: 1, pitch: 0.9, autoSpeak: true, notes: "", engine: "cloud", longVoice: 800, fx: true, convo: false, stackOz: 32, stackGoal: 200, buyWindow: "1-8", premium: 5, dailyReport: true, palette: "holo", bible: "kjv", episodes: "Robert Smalls\nRobert Emmett Fletcher Jr.\nKate Warne\nBilly Mitchell\nEugene Bullard", watchlist: "BRK.B, VOO, VTI, QQQ, SCHD, NVDA, TSLA, SPCX", shares: {},
     tone: 2, humor: 1, length: 1, followups: 1, mission: true, signoff: true };
   const $ = (id) => document.getElementById(id);
   const logEl = $("log"), statusEl = $("status"), liveEl = $("live");
@@ -3557,7 +3567,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   const END_CONVO = /\b(that'?s all|that will be all|stop listening|goodbye|good night|end conversation)\b/i;
   let speechQueue = [], queueOpts = null;
   function doneSpeaking() {
-    if (speechQueue.length) { const next = speechQueue.shift(); speakOne(next, queueOpts); return; }
+    if (speechQueue.length) { const next = speechQueue.shift(); if (next && next.device) speakDevice(next.text, queueOpts); else speakOne(next, queueOpts); return; }
     setMode("idle");
     if (state.settings.convo && lastInputVoice && SR && !navigator.standalone) {
       setTimeout(() => { if (document.body.dataset.mode === "idle" && !busy) toggleListening(); }, 500);
@@ -4023,12 +4033,24 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
     const s = { ...state.settings, ...(opts || {}) };
     if (!s.autoSpeak || !String(text || "").trim()) { setMode("idle"); return; }
     stopAudio();
+    const long = Number(s.longVoice) || 0;
+    if (s.engine === "cloud" && long > 0 && String(text).length > long) {
+      // DOT opens in her own voice, then the iPad voice reads the long part
+      const sent = String(text).match(/[^.!?\n]+[.!?]*["”’)]*\s*|\n+/g) || [String(text)];
+      let intro = "", i = 0;
+      while (i < sent.length && (intro.length < 160 || !intro.trim()) && (intro + sent[i]).length <= 420) intro += sent[i++];
+      if (!intro.trim()) { intro = sent[0] || ""; i = 1; }
+      const rest = sent.slice(i).join("").trim();
+      speechQueue = rest ? splitSpeech(rest).map((t) => ({ text: t, device: true })) : []; queueOpts = s;
+      speakOne(intro.trim(), s);
+      return;
+    }
     const chunks = splitSpeech(text);
     speechQueue = chunks.slice(1); queueOpts = s;
     speakOne(chunks[0], s);
   }
   function speakOne(text, s) {
-    if (s.engine === "cloud" && s.workerUrl && speechQueue.length) fetchVoice(speechQueue[0], s).catch(() => {});
+    if (s.engine === "cloud" && s.workerUrl && speechQueue.length && typeof speechQueue[0] === "string") fetchVoice(speechQueue[0], s).catch(() => {});
     if (s.engine === "cloud") {
       speakCloud(text, s).catch((e) => {
         voiceStatus("Cloud voice failed (" + e.message + "). Using the iPad voice.");
@@ -4107,7 +4129,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
     const s = state.settings;
     $("sWorker").value = s.workerUrl; $("sCode").value = s.accessCode; $("sName").value = s.callsign;
     $("sRate").value = s.rate; $("sPitch").value = s.pitch; $("sSpeak").checked = s.autoSpeak; $("sNotes").value = s.notes;
-    $("sEngine").value = s.engine; $("sFx").checked = s.fx; $("sConvo").checked = s.convo;
+    $("sEngine").value = s.engine; $("sLong").value = String(s.longVoice ?? 800); $("sFx").checked = s.fx; $("sConvo").checked = s.convo;
     $("sOz").value = s.stackOz; $("sGoal").value = s.stackGoal; $("sWin").value = s.buyWindow; $("sPrem").value = s.premium; $("sDaily").checked = s.dailyReport;
     $("sTone").value = s.tone; $("sHumor").value = s.humor; $("sLength").value = s.length; $("sFollow").value = s.followups;
     $("sMission").checked = s.mission; $("sSignoff").checked = s.signoff; persLabels();
@@ -4136,6 +4158,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       autoSpeak: $("sSpeak").checked,
       notes: $("sNotes").value.trim(),
       engine: $("sEngine").value,
+      longVoice: Number($("sLong").value) || 0,
       fx: $("sFx").checked,
       convo: $("sConvo").checked,
       stackOz: Number($("sOz").value) || 0,
