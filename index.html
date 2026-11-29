@@ -206,6 +206,15 @@
   .wrdoc del { color: #b42318; background: rgba(180,35,24,.08); text-decoration: line-through; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   #siteName, #siteUrl { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; min-width: 0; }
+  .dqtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .dqtile { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+  .dqtile small { color: var(--muted); font-size: .75rem; } .dqtile strong { font-family: var(--display); font-size: 1.05rem; }
+  @media (max-width: 520px) { .dqtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #dqBody select, #dqBody input[type="text"] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font: inherit; width: 100%; box-sizing: border-box; }
+  #dqBody .coachrow select { width: auto; } #dqBody details[open] { display: grid; gap: 8px; } #dqBody summary, #planDet summary { cursor: pointer; font-family: var(--display); color: var(--amber); }
+  .dqitem { border-left: 3px solid var(--line); padding: 6px 10px; display: grid; gap: 3px; }
+  .dqitem[data-r="correct"] { border-color: #2fbf71; } .dqitem[data-r="partial"] { border-color: #e0b341; } .dqitem[data-r="incorrect"] { border-color: #e5604d; } .dqitem[data-r="reflection"] { border-color: #6aa9ff; }
+  .dq-q { font-weight: 600; } .dq-meta, .dq-a, .dq-note { font-size: .85rem; color: var(--muted); } .dq-note { color: var(--text); opacity: .85; }
   .coach-btn { border-color: rgba(255,190,90,.55) !important; }
   .coachrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .coachrow > span:first-child { min-width: 110px; color: var(--muted); }
   .coachrow select, .coachrow input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
@@ -557,7 +566,9 @@
 
   <dialog id="studyDlg">
     <div class="sheet">
-      <h2 tabindex="-1" autofocus style="outline:none">Bible study</h2>
+      <h2 tabindex="-1" autofocus style="outline:none">Daily Bible question</h2>
+      <div id="dqBody" style="display:grid;gap:10px"></div>
+      <details class="fbdet" id="planDet"><summary>Reading plan (optional)</summary>
       <div id="studyBody" style="display:grid;gap:12px"></div>
       <h2 style="font-size:1.05rem">Start a new plan</h2>
       <div class="dadd">
@@ -571,7 +582,9 @@
         <button class="btn primary" id="spCreate">Create plan</button>
       </div>
       <small style="color:var(--muted)">Readings are Monday through Saturday; Sunday is a rest and recap day. For a theme, such as faith or prayer, just ask DOT.</small>
-      <div class="actions"><button class="btn danger" id="spClear">Delete plan</button><button class="btn primary" id="studyClose">Close</button></div>
+      <div><button class="btn danger" id="spClear">Delete reading plan</button></div>
+      </details>
+      <div class="actions"><span></span><button class="btn primary" id="studyClose">Close</button></div>
     </div>
   </dialog>
 
@@ -642,7 +655,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 47</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 49</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -781,9 +794,9 @@
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s) return { settings: { ...DEFAULTS, ...s.settings }, history: Array.isArray(s.history) ? s.history : [],
-        todos: Array.isArray(s.todos) ? s.todos : [], qnotes: Array.isArray(s.qnotes) ? s.qnotes : [], debts: Array.isArray(s.debts) ? s.debts : [], bills: Array.isArray(s.bills) ? s.bills : [], nextId: s.nextId || 1, tr: s.tr || { on: false, lang: "Spanish" }, study: s.study || null, books: s.books || null, fbank: s.fbank || null, dates: s.dates || null, writing: s.writing || null, sites: s.sites || null, coach: s.coach || null };
+        todos: Array.isArray(s.todos) ? s.todos : [], qnotes: Array.isArray(s.qnotes) ? s.qnotes : [], debts: Array.isArray(s.debts) ? s.debts : [], bills: Array.isArray(s.bills) ? s.bills : [], nextId: s.nextId || 1, tr: s.tr || { on: false, lang: "Spanish" }, study: s.study || null, books: s.books || null, fbank: s.fbank || null, dates: s.dates || null, writing: s.writing || null, sites: s.sites || null, coach: s.coach || null, dq: s.dq || null };
     } catch (e) {}
-    return { settings: { ...DEFAULTS }, history: [], todos: [], qnotes: [], debts: [], bills: [], nextId: 1, tr: { on: false, lang: "Spanish" }, study: null, books: null, fbank: null, dates: null, writing: null, sites: null, coach: null };
+    return { settings: { ...DEFAULTS }, history: [], todos: [], qnotes: [], debts: [], bills: [], nextId: 1, tr: { on: false, lang: "Spanish" }, study: null, books: null, fbank: null, dates: null, writing: null, sites: null, coach: null, dq: null };
   }
   let state = load();
   function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -1166,7 +1179,7 @@
   }
 
   // ---------- sync between devices ----------
-  const SYNC_SECTIONS = ["settings", "history", "todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "tr", "metals"];
+  const SYNC_SECTIONS = ["settings", "history", "todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "tr", "metals"];
   const LOCAL_ONLY = ["workerUrl", "accessCode", "voiceURI", "syncOn"];
   const SKEY = "dot.sync";
   let syncMeta = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } })() || { times: {}, hashes: {}, rev: 0, lastSync: 0 };
@@ -1189,7 +1202,7 @@
     else if (k === "metals") saveMetals(v || {});
     else state[k] = v;
   }
-  const GUARDED = ["debts", "bills", "todos", "qnotes", "study", "books", "fbank", "dates", "writing", "sites", "coach"];
+  const GUARDED = ["debts", "bills", "todos", "qnotes", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"];
   function isEmptySection(k, v) {
     if (v === null || v === undefined) return true;
     if (Array.isArray(v)) return v.length === 0;
@@ -1197,6 +1210,7 @@
     if (k === "study") return !v.days || !v.days.length;
     if (k === "dates") return !(v.items || []).length;
     if (k === "sites") return !(v.items || []).length;
+    if (k === "dq") return !(v.items || []).length;
     if (k === "coach") return !(v.commits || []).length && !(v.log || []).length && !(v.asks || []).length && !v.lastSession;
     if (k === "writing") return !(v.books || []).some((b) => (b.chapters || []).length || Object.keys(b.check || {}).length || (b.notes || []).length || (b.style || []).length || (b.aiLog || []).length || (b.editLog || []).length || (b.sugs || []).length || b.audience || b.voice);
     if (k === "fbank") return !(v.loans || []).length && !(v.ledger || []).length;
@@ -1335,9 +1349,9 @@
     if (!src) { alert("That backup is empty."); return; }
     if (!confirm("Restore this backup?\n\n" + (describe(src) || "") + "\n\nYour current lists, debts, Bible plan, and reading path will be replaced. A copy of what you have now is saved first.")) return;
     backupNow("before restore");
-    ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach"].forEach((k) => { if (k in src) state[k] = src[k]; });
+    ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"].forEach((k) => { if (k in src) state[k] = src[k]; });
     fixIds(); writeLocal();
-    if (state.settings.syncOn) { const now = Date.now(); ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach"].forEach((k) => { syncMeta.times[k] = now; }); rehash(); saveMeta(); syncNow(false); }
+    if (state.settings.syncOn) { const now = Date.now(); ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"].forEach((k) => { syncMeta.times[k] = now; }); rehash(); saveMeta(); syncNow(false); }
     refreshAll(); note("Backup restored: " + describe(src) + ".");
     fillBackups();
   }
@@ -2382,6 +2396,102 @@
     });
   }
 
+  // ---------- daily question: Bible, doctrine, and life, answered and corrected with Scripture ----------
+  const DQ_CATS = ["Bible", "Doctrine", "Life"];
+  const DQ_CAT_LABEL = { Bible: "Bible knowledge", Doctrine: "Doctrine and theology", Life: "Life and application" };
+  const DQ_LEVELS = { Foundational: "Foundational", Intermediate: "Intermediate", Advanced: "Advanced", Scholar: "Scholar (seminary level)" };
+  function dq() {
+    if (!state.dq) state.dq = { on: true, level: "Advanced", cats: DQ_CATS.slice(), perspective: "", items: [], asked: "" };
+    const D = state.dq; if (!Array.isArray(D.items)) D.items = []; if (!Array.isArray(D.cats) || !D.cats.length) D.cats = DQ_CATS.slice();
+    return D;
+  }
+  function dqNextCat() {
+    const D = dq(), last = D.items.slice(-1)[0], i = last ? D.cats.indexOf(last.cat) : -1;
+    return D.cats[(i + 1) % D.cats.length] || D.cats[0];
+  }
+  function dqStats() {
+    const D = dq(), graded = D.items.filter((x) => x.result !== "reflection");
+    const pts = graded.reduce((a, x) => a + (x.result === "correct" ? 1 : x.result === "partial" ? 0.5 : 0), 0);
+    const days = new Set(D.items.map((x) => x.date)); let streak = 0; const d = new Date();
+    if (!days.has(todayStr())) d.setDate(d.getDate() - 1);
+    while (days.has(ymd(d))) { streak++; d.setDate(d.getDate() - 1); }
+    const byCat = {}; DQ_CATS.forEach((c) => { const L = graded.filter((x) => x.cat === c); byCat[c] = L.length ? Math.round(100 * L.reduce((a, x) => a + (x.result === "correct" ? 1 : x.result === "partial" ? 0.5 : 0), 0) / L.length) : null; });
+    return { total: D.items.length, pct: graded.length ? Math.round(100 * pts / graded.length) : null, streak, byCat, doneToday: D.items.some((x) => x.date === todayStr()), missed: D.items.filter((x) => x.result === "incorrect" || x.result === "partial") };
+  }
+  function dqStart(review) {
+    if (busy) return;
+    const D = dq(); document.querySelectorAll(".dq-btn").forEach((x) => x.remove());
+    D.asked = todayStr(); save(); unlockSpeech(); lastInputVoice = false;
+    if (review) {
+      const m = dqStats().missed.slice(-5).map((x) => "\"" + x.q + "\" (" + x.ref + ")").join("; ");
+      ask("[Daily question review, started from the app] Re-ask me, one at a time, these questions I missed or only partly got: " + m + ". Wait for each answer, then grade and correct it as usual.", false, { hidden: true });
+      return;
+    }
+    const cat = dqNextCat();
+    ask("[Daily question, started from the app] Ask me today's question. Category: " + DQ_CAT_LABEL[cat] + ". Level: " + D.level + ". Ask only the question, in one or two sentences, with no hints and no answer, then wait for my answer.", false, { hidden: true });
+  }
+  function dqOffer() {
+    const D = dq(); if (busy || !D.on || document.querySelector(".dq-btn")) return;
+    if (D.asked === todayStr() || dqStats().doneToday || new Date().getHours() < 6) return;
+    const b = document.createElement("button"); b.className = "btn primary dq-btn"; b.style.alignSelf = "flex-start";
+    b.innerHTML = "📖 <span>Today's question is ready. Tap to begin.</span>"; b.onclick = () => dqStart(false);
+    const empty = logEl.querySelector(".empty"); if (empty) empty.remove();
+    logEl.append(b); scrollDown();
+  }
+  function applyDqCommand(cmd, arg) {
+    const D = dq(), p = String(arg || "").split("|").map((x) => x.trim());
+    if (cmd !== "DQ_RESULT" || !p[1]) return null;
+    const cat = DQ_CATS.find((c) => (p[0] || "").toLowerCase().startsWith(c.toLowerCase())) || "Bible";
+    const r = (p[3] || "").toLowerCase(), result = /^correct/.test(r) ? "correct" : /^partial/.test(r) ? "partial" : /^reflect/.test(r) ? "reflection" : "incorrect";
+    D.items.push({ id: state.nextId++, date: todayStr(), cat, q: p[1], a: p[2] || "", result, ref: p[4] || "", note: p.slice(5).join(" | ") });
+    if (D.items.length > 1000) D.items = D.items.slice(-1000);
+    const st = dqStats();
+    return (result === "correct" ? "✓ Correct" : result === "partial" ? "◐ Partly correct" : result === "reflection" ? "✎ Reflection recorded" : "✗ Corrected") + (p[4] ? " · " + p[4] : "") + " · streak " + st.streak + " day" + (st.streak === 1 ? "" : "s");
+  }
+  function dqForPrompt() {
+    const D = dq(), st = dqStats();
+    const recent = D.items.slice(-40).map((x) => "- " + x.date + " [" + x.cat + "] " + x.q + " → " + x.result).join("\n");
+    return "Level: " + D.level + ". Categories in rotation: " + D.cats.map((c) => DQ_CAT_LABEL[c]).join(", ") + ". " +
+      (D.perspective ? "His doctrinal perspective: " + D.perspective + ". " : "") +
+      "Answered so far: " + st.total + (st.pct !== null ? ", " + st.pct + "% correct" : "") + "; current streak " + st.streak + " day" + (st.streak === 1 ? "" : "s") + "; today's question " + (st.doneToday ? "done" : "not done yet") + "." +
+      (recent ? "\nRecent questions (never repeat these):\n" + recent : "");
+  }
+  function renderDq() {
+    const box = $("dqBody"); if (!box) return; box.innerHTML = "";
+    const D = dq(), st = dqStats();
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    const tiles = el("div", "dqtiles");
+    [["Streak", st.streak + " day" + (st.streak === 1 ? "" : "s")], ["Accuracy", st.pct === null ? "—" : st.pct + "%"], ["Answered", String(st.total)], ["Today", st.doneToday ? "Done ✓" : "Not yet"]].forEach(([k, v]) => { const t = el("div", "dqtile"); t.append(el("small", "", k), el("strong", "", v)); tiles.append(t); });
+    box.append(tiles);
+    const cats = el("small", "", DQ_CATS.map((c) => DQ_CAT_LABEL[c] + ": " + (st.byCat[c] === null ? "—" : st.byCat[c] + "%")).join(" · ")); cats.style.color = "var(--muted)"; box.append(cats);
+    const row = el("div", "addrow");
+    const go = el("button", "btn primary", st.doneToday ? "Ask me another question" : "Ask today's question"); go.onclick = () => { $("studyDlg").close(); dqStart(false); };
+    row.append(go);
+    if (st.missed.length) { const rv = el("button", "btn", "Review missed (" + st.missed.length + ")"); rv.onclick = () => { $("studyDlg").close(); dqStart(true); }; row.append(rv); }
+    box.append(row);
+    // settings
+    const sd = el("details", "fbdet"); sd.append(el("summary", "", "Question settings"));
+    const lv = el("select"); Object.entries(DQ_LEVELS).forEach(([k, v]) => lv.append(new Option(v, k))); lv.value = D.level; lv.onchange = () => { D.level = lv.value; save(); };
+    const lr = el("div", "coachrow"); lr.append(el("span", "", "Level"), lv); sd.append(lr);
+    const cr = el("div", "coachareas"); DQ_CATS.forEach((c) => { const l = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = D.cats.includes(c); cb.onchange = () => { const next = DQ_CATS.filter((x) => x === c ? cb.checked : D.cats.includes(x)); if (!next.length) { cb.checked = true; return; } D.cats = next; save(); }; l.append(cb, document.createTextNode(" " + DQ_CAT_LABEL[c])); cr.append(l); });
+    sd.append(el("small", "", "Rotate through"), cr);
+    const pv = el("input"); pv.type = "text"; pv.value = D.perspective || ""; pv.placeholder = "Your doctrinal perspective (optional), such as Pentecostal, KJV"; pv.onchange = () => { D.perspective = pv.value.trim(); save(); };
+    sd.append(pv);
+    const on = el("label", "check"); const oc = el("input"); oc.type = "checkbox"; oc.checked = D.on; oc.onchange = () => { D.on = oc.checked; save(); }; on.append(oc, document.createTextNode(" Show the daily question button when I open DOT")); sd.append(on);
+    box.append(sd);
+    // history
+    const hd = el("details", "fbdet"); hd.append(el("summary", "", "Past questions (" + D.items.length + ")"));
+    D.items.slice().reverse().slice(0, 60).forEach((x) => {
+      const c = el("div", "dqitem"); c.dataset.r = x.result;
+      c.append(el("div", "dq-q", x.q), el("div", "dq-meta", x.date + " · " + DQ_CAT_LABEL[x.cat] + " · " + ({ correct: "✓ Correct", partial: "◐ Partly correct", incorrect: "✗ Corrected", reflection: "✎ Reflection" })[x.result] + (x.ref ? " · " + x.ref : "")));
+      if (x.a) c.append(el("div", "dq-a", "Your answer: " + x.a));
+      if (x.note) c.append(el("div", "dq-note", x.note));
+      hd.append(c);
+    });
+    if (!D.items.length) hd.append(el("p", "empty-note", "No questions answered yet."));
+    box.append(hd);
+  }
+
   // ---------- silver buying windows and premium ----------
   function parseWindows(text) {
     const t = String(text || ""), out = [], re = /(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|–|—|to|through|thru|until)\s*(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?/gi; let r;
@@ -3394,7 +3504,7 @@ Use MEMO only for things worth keeping long term and only for what he actually s
       `BRIEFING
 When ${name} asks for a briefing, gather everything with your tools first: Helendale weather, his calendar for today if you have a calendar tool, silver prices with his stack, and the top three national news headlines from one web search.
 Then deliver one spoken rundown of about 170 words in this order:
-a short greeting suited to the time of day; the weather now, the high and low, and anything notable; today's schedule, or say his calendar is clear; silver in two sentences covering price and direction, buying window status, and stack progress; his to-do list in one sentence, naming overdue and due-today items and how many others are open; his Bible reading for today in one sentence, including whether he is behind, or on Sunday that it is a rest day; one market sentence from get_stocks for his watchlist, such as how many are up or down and the biggest mover, noting if the market is closed; if a book review is due, mention it in a few words; bills due within 7 days or overdue, from his bills and due dates list, in one sentence with amounts, or say nothing is due this week; if any Family Bank payments are due within 7 days, late, or a loan request awaits the board, one sentence on that; birthdays and anniversaries in the next 7 days, from his saved dates, in one sentence with the day and age or years when listed, or say nothing; three headlines in one sentence each; then close with one short question or suggestion.
+a short greeting suited to the time of day; the weather now, the high and low, and anything notable; today's schedule, or say his calendar is clear; silver in two sentences covering price and direction, buying window status, and stack progress; his to-do list in one sentence, naming overdue and due-today items and how many others are open; whether today's Bible question is done and his current streak, from DAILY BIBLE QUESTION, in one sentence; one market sentence from get_stocks for his watchlist, such as how many are up or down and the biggest mover, noting if the market is closed; if a book review is due, mention it in a few words; bills due within 7 days or overdue, from his bills and due dates list, in one sentence with amounts, or say nothing is due this week; if any Family Bank payments are due within 7 days, late, or a loan request awaits the board, one sentence on that; birthdays and anniversaries in the next 7 days, from his saved dates, in one sentence with the day and age or years when listed, or say nothing; three headlines in one sentence each; then close with one short question or suggestion.
 Do not give the full silver report unless he asks for it, and do not state the clock time. If any source is unavailable, say so in a few words and continue with the rest.`,
 
       `SCRIPTURE AND SERMON PREP
@@ -3482,6 +3592,13 @@ Quizzes on a book in progress cover only what he says he has read. Never read th
       `STOCK WATCHLIST
 His watchlist: ${s.watchlist || "none"}. ${Object.keys(s.shares || {}).length ? "He has entered share counts for: " + Object.keys(s.shares).join(", ") + "." : "He has not entered share counts."}
 When he asks how his stocks are doing, call get_stocks and give each symbol's price and daily change briefly, then a one-line summary with the biggest mover, and portfolio value if share counts exist. Mention when the market is closed. To explain a move, use get_stock_news. Never predict prices.`,
+
+      `DAILY BIBLE QUESTION
+Each day you ask ${name} one question and correct his answer from Scripture.
+${dqForPrompt()}
+When a message begins with [Daily question, started from the app], ask one new question in the category and level given: Bible knowledge (people, events, books, verses, context), Doctrine and theology (what Scripture teaches about God, Christ, the Spirit, salvation, the church, last things), or Life and application (how Scripture applies to a real situation). Match the level: Foundational is basic, Intermediate assumes regular Bible study, Advanced suits a pastor, Scholar reaches into original languages, historical context, and church history. Never repeat a question from the recent list. Ask only the question; no hints, no answer.
+When he answers: 1) give your verdict first: Correct, Partly correct, or Not quite. 2) Look up the key passage with get_scripture and quote it with its reference, in his preferred translation; never quote Scripture from memory. 3) If he was wrong or partly right, correct it clearly and explain why, candidly and respectfully, then add one sentence of insight. Accept answers that are substantially right even if worded differently. For Life questions there is no single right answer: treat his answer as a reflection, affirm what is biblical, gently challenge anything that conflicts with Scripture, and give the passage that speaks to it. On doctrines where faithful Christians hold different views, such as end-times timelines, the mode of baptism, the continuation of spiritual gifts, or election, do not mark a recognized view wrong; name the main views and the Scriptures each relies on${dq().perspective ? ", and answer from his stated perspective" : ""}. Core historic Christian doctrines, such as the Trinity, the deity and resurrection of Christ, and salvation by grace through faith, are graded plainly.
+After grading, add one final line, never read aloud: DQ_RESULT: Bible, Doctrine, or Life | the question | his answer in brief | correct, partial, incorrect, or reflection | key reference | one-sentence correction or insight. If he asks for another question, ask one; each answered question gets its own DQ_RESULT line.`,
 
       `BIBLE STUDY PLAN
 ${studyForPrompt()}
@@ -3626,7 +3743,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       if (stackNew !== null && !isNaN(stackNew)) state.settings.stackOz = stackNew;
       recordSilver(data.metals);
       const listChanges = [], opens = [];
-      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|STUDY_PLAN|STUDY_THEME|STUDY_READ|STUDY_SCORE|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
+      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|STUDY_PLAN|STUDY_THEME|STUDY_READ|STUDY_SCORE|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
         const C = cmd.toUpperCase();
         if (C.startsWith("TIMER_")) {
           let tm = null;
@@ -3636,7 +3753,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
           if (tm) listChanges.push(tm);
           return "";
         }
-        const msg = C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim()) : C.startsWith("STUDY_") ? applyStudyCommand(C, arg.trim())
+        const msg = C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim()) : C.startsWith("STUDY_") ? applyStudyCommand(C, arg.trim())
           : (C.startsWith("BOOK_") || C === "PLAYBOOK") ? applyBookCommand(C, arg.trim()) : applyListCommand(C, arg.trim());
         if (msg) listChanges.push(msg);
         return "";
@@ -3673,22 +3790,34 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   // ---------- voice out ----------
   const synth = window.speechSynthesis;
   let voices = [], unlocked = false;
+  // Apple's joke and old robotic voices, hidden from the list so the good ones are easy to find
+  const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Fred|Good News|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+  const LANG_NAMES = { "en-US": "United States", "en-GB": "United Kingdom", "en-AU": "Australia", "en-IE": "Ireland", "en-ZA": "South Africa", "en-IN": "India", "en-CA": "Canada", "en-NZ": "New Zealand", "en-SG": "Singapore", "en-SC": "Scotland" };
   function loadVoices() {
     if (!synth) return;
-    voices = synth.getVoices().filter((v) => /^en/i.test(v.lang));
+    const seen = new Set();
+    voices = synth.getVoices().filter((v) => /^en/i.test(v.lang)).filter((v) => { const k = v.name + "|" + v.lang; if (seen.has(k)) return false; seen.add(k); return true; });
     const sel = $("sVoice");
     sel.innerHTML = "";
-    if (!state.settings.voiceURI && voices.length) {
-      const pick = voices.find((v) => /enhanced|premium/i.test(v.name) && /Karen|Moira|Serena|Samantha|Ava|Zoe/i.test(v.name))
-        || voices.find((v) => /Karen|Moira|Serena|Samantha|Ava/i.test(v.name)) || voices[0];
+    const good = voices.filter((v) => !NOVELTY.test(v.name));
+    if ((!state.settings.voiceURI || !voices.some((v) => v.voiceURI === state.settings.voiceURI)) && voices.length) {
+      const pick = good.find((v) => /enhanced|premium/i.test(v.name) && /Karen|Moira|Serena|Samantha|Ava|Zoe/i.test(v.name))
+        || good.find((v) => /Samantha|Ava|Zoe|Karen|Moira|Serena/i.test(v.name) && /en-US/i.test(v.lang)) || good[0] || voices[0];
       state.settings.voiceURI = pick.voiceURI;
     }
-    voices.forEach((v) => {
-      const o = document.createElement("option");
-      o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`;
-      if (v.voiceURI === state.settings.voiceURI) o.selected = true;
-      sel.append(o);
+    const rank = (v) => (/premium/i.test(v.name) ? 0 : /enhanced/i.test(v.name) ? 1 : 2);
+    const label = (v) => v.name.replace(/\s*\((enhanced|premium)\)/i, "") + (/premium/i.test(v.name) ? " · Premium" : /enhanced/i.test(v.name) ? " · Enhanced" : "");
+    const add = (parent, v) => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = label(v); if (v.voiceURI === state.settings.voiceURI) o.selected = true; parent.append(o); };
+    const cur = voices.find((v) => v.voiceURI === state.settings.voiceURI);
+    if (cur && NOVELTY.test(cur.name)) add(sel, cur);
+    const groups = {};
+    good.forEach((v) => { const L = v.lang.replace("_", "-"); (groups[L] = groups[L] || []).push(v); });
+    Object.keys(groups).sort((a, b) => (a === "en-US" ? -1 : b === "en-US" ? 1 : (LANG_NAMES[a] || a).localeCompare(LANG_NAMES[b] || b))).forEach((L) => {
+      const g = document.createElement("optgroup"); g.label = "English, " + (LANG_NAMES[L] || L);
+      groups[L].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).forEach((v) => add(g, v));
+      sel.append(g);
     });
+    if (!sel.options.length) voices.forEach((v) => add(sel, v));
   }
   if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
 
@@ -4226,7 +4355,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   $("stkAsk").onclick = () => { stockDlg.close(); unlockSpeech(); lastInputVoice = false; ask("How are my stocks doing today?"); };
   $("stkEarn").onclick = () => { stockDlg.close(); unlockSpeech(); lastInputVoice = false; ask("When are the upcoming earnings dates for my watchlist?"); };
   const studyDlg = $("studyDlg");
-  $("bibleBtn").onclick = () => { renderStudy(); studyDlg.showModal(); };
+  $("bibleBtn").onclick = () => { renderDq(); renderStudy(); studyDlg.showModal(); };
   $("studyClose").onclick = () => studyDlg.close();
   studyDlg.addEventListener("click", (e) => { if (e.target === studyDlg) studyDlg.close(); });
   $("spScope").onchange = () => { $("spBooks").hidden = $("spScope").value !== "custom"; };
@@ -4279,6 +4408,8 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   if (state.settings.syncOn) setTimeout(() => syncNow(false), 1200);
   setTimeout(() => { try { dueAlertOnOpen(); } catch (e) {} try { dateAlertOnOpen(); } catch (e) {} }, 900);
   setTimeout(() => { try { coachOffer(); } catch (e) {} }, 2500);
+  setTimeout(() => { try { dqOffer(); } catch (e) {} }, 3200);
+  setInterval(() => { try { if (!document.hidden) dqOffer(); } catch (e) {} }, 10 * 60000);
   setInterval(() => { try { if (!document.hidden) coachOffer(); } catch (e) {} }, 5 * 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { coachOffer(); } catch (e) {} }, 2500); });
   renderList();
