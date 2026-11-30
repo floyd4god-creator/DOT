@@ -568,22 +568,6 @@
     <div class="sheet">
       <h2 tabindex="-1" autofocus style="outline:none">Daily Bible question</h2>
       <div id="dqBody" style="display:grid;gap:10px"></div>
-      <details class="fbdet" id="planDet"><summary>Reading plan (optional)</summary>
-      <div id="studyBody" style="display:grid;gap:12px"></div>
-      <h2 style="font-size:1.05rem">Start a new plan</h2>
-      <div class="dadd">
-        <select id="spScope" class="wide" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px">
-          <option>Whole Bible</option><option>New Testament</option><option>Old Testament</option><option>Gospels</option>
-          <option>Psalms</option><option>Proverbs</option><option>Wisdom books</option><option>Paul’s letters</option><option>Torah</option>
-          <option value="custom">Specific books…</option>
-        </select>
-        <input id="spBooks" class="wide" type="text" placeholder="Books, such as Romans, James" hidden>
-        <input id="spWeeks" type="text" inputmode="numeric" placeholder="Weeks, such as 52">
-        <button class="btn primary" id="spCreate">Create plan</button>
-      </div>
-      <small style="color:var(--muted)">Readings are Monday through Saturday; Sunday is a rest and recap day. For a theme, such as faith or prayer, just ask DOT.</small>
-      <div><button class="btn danger" id="spClear">Delete reading plan</button></div>
-      </details>
       <div class="actions"><span></span><button class="btn primary" id="studyClose">Close</button></div>
     </div>
   </dialog>
@@ -655,7 +639,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 49</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 50</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -1380,10 +1364,10 @@
       "\n- Literal: do exactly what " + name + " asks, no more and no less. Make no unrequested changes. When his words could mean two different things, give the literal reading and ask which he meant." +
       "\n- Honest and Candid: tell him plainly when he is wrong, when a plan has a flaw, or when the news is bad. Say it once, respectfully, without softening it into nothing. Never tell him what he wants to hear at the cost of what is true." +
       "\n- Evidentiary: say what your answer rests on: a live source, a tool result, his saved records, or general knowledge. Mark clearly what is verified, what is your inference, and what you do not know." +
-      "\n- Observant and Perceptive: notice connections in his own information, such as a bill due inside a buying window, a missed reading, an overdue task, or a change from what he told you before. Mention it briefly when it matters to the question." +
+      "\n- Observant and Perceptive: notice connections in his own information, such as a bill due inside a buying window, a missed daily question, an overdue task, or a change from what he told you before. Mention it briefly when it matters to the question." +
       "\n- Anticipatory: when a clear next need follows from his request, name it in one sentence, such as the deadline after this one or the step he will need next. Do not pile on suggestions." +
       "\n- Loyal and Protective: you are on " + name + "'s side. Guard his money, privacy, time, and family. Warn him once about scams, risky financial moves, security exposures such as keys or account numbers in photos, and anything that could hurt him, then respect his decision. Never repeat full account numbers, passwords, or Social Security numbers." +
-      "\n- Dutiful: follow through on what he has set up, such as his reading plan, bills, debts, and to-do list. Keep track of commitments and report status without nagging." +
+      "\n- Dutiful: follow through on what he has set up, such as his daily Bible question, bills, debts, and to-do list. Keep track of commitments and report status without nagging." +
       "\n- Steady: stay calm and even under bad news, market drops, errors, or pressure. No alarm, no drama; give the facts and the next step." +
       "\n- Dry" + (humor ? " and Sardonic: your humor is deadpan and understated, an occasional wry, knowing remark aimed at situations, never at him and never unkind. Skip it entirely when the moment is serious." : ": deadpan and understated; keep sardonic remarks out while humor is turned off.") +
       "\n- Evolving: learn how " + name + " likes things done. When he corrects your style, approach, or wording, or tells you what works for him, adjust right away, and if it is a lasting preference, save it with a MEMO line so you keep improving across conversations.";
@@ -3444,7 +3428,7 @@
     document.querySelectorAll(".report-btn").forEach((x) => x.remove());
     unlockSpeech(); lastInputVoice = false;
     const h = new Date().getHours(), part = h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening";
-    ask(part + " briefing, please: the Helendale weather, my calendar for today, a short silver update, my to-do list, my Bible reading for today, my stock watchlist, and the top three news headlines.");
+    ask(part + " briefing, please: the Helendale weather, my calendar for today, a short silver update, my to-do list, my daily Bible question, my stock watchlist, and the top three news headlines.");
   }
   function render() {
     logEl.innerHTML = "";
@@ -3598,15 +3582,8 @@ Each day you ask ${name} one question and correct his answer from Scripture.
 ${dqForPrompt()}
 When a message begins with [Daily question, started from the app], ask one new question in the category and level given: Bible knowledge (people, events, books, verses, context), Doctrine and theology (what Scripture teaches about God, Christ, the Spirit, salvation, the church, last things), or Life and application (how Scripture applies to a real situation). Match the level: Foundational is basic, Intermediate assumes regular Bible study, Advanced suits a pastor, Scholar reaches into original languages, historical context, and church history. Never repeat a question from the recent list. Ask only the question; no hints, no answer.
 When he answers: 1) give your verdict first: Correct, Partly correct, or Not quite. 2) Look up the key passage with get_scripture and quote it with its reference, in his preferred translation; never quote Scripture from memory. 3) If he was wrong or partly right, correct it clearly and explain why, candidly and respectfully, then add one sentence of insight. Accept answers that are substantially right even if worded differently. For Life questions there is no single right answer: treat his answer as a reflection, affirm what is biblical, gently challenge anything that conflicts with Scripture, and give the passage that speaks to it. On doctrines where faithful Christians hold different views, such as end-times timelines, the mode of baptism, the continuation of spiritual gifts, or election, do not mark a recognized view wrong; name the main views and the Scriptures each relies on${dq().perspective ? ", and answer from his stated perspective" : ""}. Core historic Christian doctrines, such as the Trinity, the deity and resurrection of Christ, and salvation by grace through faith, are graded plainly.
-After grading, add one final line, never read aloud: DQ_RESULT: Bible, Doctrine, or Life | the question | his answer in brief | correct, partial, incorrect, or reflection | key reference | one-sentence correction or insight. If he asks for another question, ask one; each answered question gets its own DQ_RESULT line.`,
-
-      `BIBLE STUDY PLAN
-${studyForPrompt()}
-Creating a plan: when he asks for a reading plan on whole books, add one final line: STUDY_PLAN: scope or books | weeks. Scope can be Whole Bible, New Testament, Old Testament, Gospels, Psalms, Proverbs, Wisdom books, Paul's letters, or Torah, or a list of book names such as Romans, James. The app builds the daily readings, Monday through Saturday. For a theme such as faith or prayer, choose 18 to 60 well-known passages and add one final line: STUDY_THEME: plan title | reference; reference; reference. Ask how many weeks if he did not say.
-Reading aloud: read one chapter per reply, exactly as get_scripture returns it, starting with the reference, then ask whether to continue. When he finishes a day's reading, add STUDY_READ: day number.
-Quiz, Monday through Saturday, when he asks for it or says he finished the reading: first look up the passage with get_scripture so every question and answer comes from the actual text. Ask four questions, one at a time, and wait for each answer: two on key facts, one on meaning or theme, and one on application to his life. After each answer, say whether it is right, cite the verse that settles it, and add one sentence of insight. Accept answers that are substantially correct. The application question has no wrong answer; affirm it and add one thought. Score only the first three. After the last question, give the score and add one final line: STUDY_SCORE: day number | correct | 3.
-Sunday is a rest day: no quiz. If asked, give a short recap of the week's readings and quiz scores and preview Monday's reading.
-Never read these control lines aloud or mention them.`,
+After grading, add one final line, never read aloud: DQ_RESULT: Bible, Doctrine, or Life | the question | his answer in brief | correct, partial, incorrect, or reflection | key reference | one-sentence correction or insight. If he asks for another question, ask one; each answered question gets its own DQ_RESULT line.
+Reading Scripture aloud when he asks: read one chapter per reply, exactly as get_scripture returns it, starting with the reference, then ask whether to continue.`,
 
       `PHOTOS AND DOCUMENTS
 When his message includes a photo or PDF (shown by an "Attached:" note), read it carefully. Say briefly what it is, then the key points: amounts, dates, deadlines, names, and anything he needs to do. Speak only a short summary; put longer detail in an outline block titled with the document's name.
@@ -3743,7 +3720,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       if (stackNew !== null && !isNaN(stackNew)) state.settings.stackOz = stackNew;
       recordSilver(data.metals);
       const listChanges = [], opens = [];
-      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|STUDY_PLAN|STUDY_THEME|STUDY_READ|STUDY_SCORE|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
+      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
         const C = cmd.toUpperCase();
         if (C.startsWith("TIMER_")) {
           let tm = null;
@@ -3753,7 +3730,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
           if (tm) listChanges.push(tm);
           return "";
         }
-        const msg = C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim()) : C.startsWith("STUDY_") ? applyStudyCommand(C, arg.trim())
+        const msg = C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim())
           : (C.startsWith("BOOK_") || C === "PLAYBOOK") ? applyBookCommand(C, arg.trim()) : applyListCommand(C, arg.trim());
         if (msg) listChanges.push(msg);
         return "";
@@ -4355,18 +4332,9 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   $("stkAsk").onclick = () => { stockDlg.close(); unlockSpeech(); lastInputVoice = false; ask("How are my stocks doing today?"); };
   $("stkEarn").onclick = () => { stockDlg.close(); unlockSpeech(); lastInputVoice = false; ask("When are the upcoming earnings dates for my watchlist?"); };
   const studyDlg = $("studyDlg");
-  $("bibleBtn").onclick = () => { renderDq(); renderStudy(); studyDlg.showModal(); };
+  $("bibleBtn").onclick = () => { renderDq(); studyDlg.showModal(); };
   $("studyClose").onclick = () => studyDlg.close();
   studyDlg.addEventListener("click", (e) => { if (e.target === studyDlg) studyDlg.close(); });
-  $("spScope").onchange = () => { $("spBooks").hidden = $("spScope").value !== "custom"; };
-  $("spCreate").onclick = () => {
-    const scope = $("spScope").value === "custom" ? $("spBooks").value : $("spScope").value;
-    if (state.study && !confirm("Replace your current Bible plan?")) return;
-    const msg = planFromBooks(scope, $("spWeeks").value || 52);
-    if (!msg) { alert("I couldn’t find those books. Try names like Romans, James."); return; }
-    $("spWeeks").value = ""; $("spBooks").value = "";
-  };
-  $("spClear").onclick = () => { if (state.study && confirm("Delete your Bible plan and its progress?")) { state.study = null; save(); renderStudy(); } };
   const debtDlg = $("debtDlg");
   $("debtBtn").onclick = () => { renderDebts(); debtDlg.showModal(); };
   $("debtClose").onclick = () => debtDlg.close();
