@@ -215,6 +215,16 @@
   .dqitem { border-left: 3px solid var(--line); padding: 6px 10px; display: grid; gap: 3px; }
   .dqitem[data-r="correct"] { border-color: #2fbf71; } .dqitem[data-r="partial"] { border-color: #e0b341; } .dqitem[data-r="incorrect"] { border-color: #e5604d; } .dqitem[data-r="reflection"] { border-color: #6aa9ff; }
   .dq-q { font-weight: 600; } .dq-meta, .dq-a, .dq-note { font-size: .85rem; color: var(--muted); } .dq-note { color: var(--text); opacity: .85; }
+  .wxchip { display: block; width: 100%; text-align: left; margin: 0 0 8px; background: rgba(229,96,77,.16); color: #ffd2c9; border: 1px solid rgba(229,96,77,.55); border-radius: 999px; padding: 7px 14px; font: 600 .9rem var(--display); cursor: pointer; }
+  .wxchip[hidden] { display: none; }
+  .wxalert { border: 1px solid rgba(224,179,65,.6); background: rgba(224,179,65,.10); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-self: stretch; margin: 6px 0; }
+  .wxalert.severe { border-color: rgba(229,96,77,.8); background: rgba(229,96,77,.12); }
+  .wxalert small { color: var(--muted); } .wxalert summary { cursor: pointer; color: var(--amber); font-size: .9rem; }
+  .wxbody { white-space: pre-wrap; font-size: .9rem; line-height: 1.45; margin-top: 6px; }
+  .mapcard { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.03); }
+  .maphead { display: grid; gap: 2px; padding: 10px 12px; } .maphead small { color: var(--muted); }
+  .mapbox { height: 240px; background: #0d1520; } .mapbox.mapfail { height: auto; padding: 12px; color: var(--muted); font-size: .9rem; }
+  .mapcard .linkrow { padding: 0 12px 10px; }
   .coach-btn { border-color: rgba(255,190,90,.55) !important; }
   .coachrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .coachrow > span:first-child { min-width: 110px; color: var(--muted); }
   .coachrow select, .coachrow input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
@@ -295,6 +305,9 @@
   .replay { margin-top: 6px; background: transparent; border: 1px solid var(--line); color: var(--amber); border-radius: 14px; padding: 3px 12px; font-size: .8rem; cursor: pointer; }
   .replay:hover { border-color: var(--amber); }
   .msg.dot .replay { display: block; }
+  .msg.dot .dot-text { display: block; white-space: pre-line; text-align: justify; text-justify: inter-word; -webkit-hyphens: auto; hyphens: auto; }
+  .outline .obody { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+  .mapcard, .linkrow, .sources, .sug, .edwarn, .edstat { text-align: left; }
   .srcs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: .78rem; color: var(--muted); }
   .srcs a { color: var(--amber); text-decoration: none; border-bottom: 1px dotted currentColor; }
   .outline { margin-top: 10px; border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--panel) 85%, transparent); overflow: hidden; }
@@ -483,6 +496,7 @@
         <button class="btn" id="trExit">Exit translator</button>
       </span>
     </div>
+    <button class="wxchip" id="wxBadge" hidden></button>
     <div class="trbar" id="wrBar" hidden>
       <span id="wrLabel"></span>
       <span style="display:flex;gap:8px">
@@ -639,7 +653,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 50</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 52</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -751,6 +765,16 @@
       </div>
       <label class="check"><input id="sDaily" type="checkbox"> Offer my morning briefing the first time I open DOT each day</label>
       <div class="field">
+        <label for="sHome">Home, for directions</label>
+        <input id="sHome" type="text" placeholder="Helendale, California, or your street address">
+        <small>Directions start here unless you name another starting point.</small>
+      </div>
+      <div class="field">
+        <label for="sAlertPlaces">Weather alert towns</label>
+        <input id="sAlertPlaces" type="text" placeholder="Helendale, California; Barstow, California">
+        <small>National Weather Service alerts for these towns (wind, heat, dust, and more). Separate towns with semicolons.</small>
+      </div>
+      <div class="field">
         <label for="sNotes">What DOT should know about you</label>
         <textarea id="sNotes" placeholder="Background, routines, priorities, how you like information delivered."></textarea>
         <small>DOT reads this before every conversation.</small>
@@ -768,7 +792,7 @@
 <script>
 (() => {
   const KEY = "dot.v1";
-  const DEFAULTS = { workerUrl: "", accessCode: "", callsign: "Floyd", voiceURI: "", rate: 1, pitch: 0.9, autoSpeak: true, notes: "", engine: "cloud", longVoice: 800, fx: true, convo: false, stackOz: 32, stackGoal: 200, buyWindow: "1-8", premium: 5, dailyReport: true, palette: "holo", bible: "kjv", episodes: "Robert Smalls\nRobert Emmett Fletcher Jr.\nKate Warne\nBilly Mitchell\nEugene Bullard", watchlist: "BRK.B, VOO, VTI, QQQ, SCHD, NVDA, TSLA, SPCX", shares: {},
+  const DEFAULTS = { workerUrl: "", accessCode: "", callsign: "Floyd", voiceURI: "", rate: 1, pitch: 0.9, autoSpeak: true, notes: "", engine: "cloud", longVoice: 800, home: "Helendale, California", alertPlaces: "Helendale, California; Barstow, California", fx: true, convo: false, stackOz: 32, stackGoal: 200, buyWindow: "1-8", premium: 5, dailyReport: true, palette: "holo", bible: "kjv", episodes: "Robert Smalls\nRobert Emmett Fletcher Jr.\nKate Warne\nBilly Mitchell\nEugene Bullard", watchlist: "BRK.B, VOO, VTI, QQQ, SCHD, NVDA, TSLA, SPCX", shares: {},
     tone: 2, humor: 1, length: 1, followups: 1, mission: true, signoff: true };
   const $ = (id) => document.getElementById(id);
   const logEl = $("log"), statusEl = $("status"), liveEl = $("live");
@@ -2476,6 +2500,107 @@
     box.append(hd);
   }
 
+  // ---------- weather alerts and maps ----------
+  let wxAlerts = null; // { at, alerts: [...] }
+  try { wxAlerts = JSON.parse(localStorage.getItem("dot.wxAlerts")) || null; } catch (e) {}
+  const alertPlaces = () => String(state.settings.alertPlaces || "Helendale, California; Barstow, California").split(/;|\n/).map((x) => x.trim()).filter(Boolean).slice(0, 4);
+  const shortTime = (iso) => { try { return new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso || ""; } };
+  async function checkAlerts(showNew) {
+    const s = state.settings; if (!s.workerUrl) return;
+    try {
+      const r = await syncPost({ action: "alerts", places: alertPlaces() });
+      if (!r || !Array.isArray(r.alerts)) return;
+      wxAlerts = { at: Date.now(), alerts: r.alerts }; try { localStorage.setItem("dot.wxAlerts", JSON.stringify(wxAlerts)); } catch (e) {}
+      renderAlertBadge();
+      if (!showNew) return;
+      let seen = []; try { seen = JSON.parse(localStorage.getItem("dot.wxSeen")) || []; } catch (e) {}
+      const fresh = r.alerts.filter((a) => !seen.includes(a.id));
+      if (fresh.length) {
+        fresh.forEach((a) => { const empty = logEl.querySelector(".empty"); if (empty) empty.remove(); logEl.append(alertCard(a)); });
+        scrollDown();
+        try { localStorage.setItem("dot.wxSeen", JSON.stringify([...seen, ...fresh.map((a) => a.id)].slice(-80))); } catch (e) {}
+      }
+    } catch (e) { /* try again later */ }
+  }
+  function alertIcon(ev) { const e = String(ev || "").toLowerCase(); return /wind/.test(e) ? "💨" : /heat/.test(e) ? "🔥" : /dust/.test(e) ? "🌫️" : /fire|red flag/.test(e) ? "🚩" : /flood/.test(e) ? "🌊" : /winter|snow|freeze|frost|ice/.test(e) ? "❄️" : /thunder|storm/.test(e) ? "⛈️" : "⚠️"; }
+  function alertCard(a) {
+    const d = document.createElement("div"); d.className = "wxalert";
+    const sev = /extreme|severe/i.test(a.severity || "") ? " severe" : "";
+    d.className += sev;
+    const h = document.createElement("strong"); h.textContent = alertIcon(a.event) + " " + a.event + (a.ends ? " · until " + shortTime(a.ends) : "");
+    const p = document.createElement("small"); p.textContent = (a.places || []).map((x) => x.replace(/, California$/, "")).join(" and ") + " area · National Weather Service";
+    const det = document.createElement("details"); const sm = document.createElement("summary"); sm.textContent = "Details";
+    const body = document.createElement("div"); body.className = "wxbody"; body.textContent = [a.headline, a.description, a.instruction ? "What to do: " + a.instruction : ""].filter(Boolean).join("\n\n");
+    det.append(sm, body); d.append(h, p, det); return d;
+  }
+  function renderAlertBadge() {
+    const b = $("wxBadge"); if (!b) return;
+    const n = wxAlerts && wxAlerts.alerts ? wxAlerts.alerts.length : 0;
+    b.hidden = !n; if (n) { const a0 = wxAlerts.alerts[0]; b.textContent = alertIcon(a0.event) + " " + (n === 1 ? a0.event + (a0.ends ? " until " + shortTime(a0.ends) : "") : n + " weather alerts") + " · tap for details"; }
+  }
+  function alertsForPrompt() {
+    if (!wxAlerts) return "Not checked yet on this device; use get_weather_alerts.";
+    const age = Math.round((Date.now() - wxAlerts.at) / 60000);
+    const list = wxAlerts.alerts || [];
+    return "Checked " + (age < 1 ? "just now" : age + " minutes ago") + " for " + alertPlaces().join("; ") + ": " +
+      (list.length ? "\n" + list.map((a) => "- " + a.event + " (" + (a.severity || "") + ") for " + (a.places || []).join(" and ") + ", until " + shortTime(a.ends) + ". " + (a.headline || "")).join("\n") : "no active alerts.") +
+      (age > 45 ? " This is older than 45 minutes; call get_weather_alerts for a fresh check." : "");
+  }
+  // maps
+  let leafletP = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (!leafletP) leafletP = new Promise((res, rej) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(css);
+      const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; sc.onload = () => res(window.L); sc.onerror = () => { leafletP = null; rej(new Error("map")); }; document.head.append(sc);
+    });
+    return leafletP;
+  }
+  const appleMaps = (from, to) => "https://maps.apple.com/?" + (from ? "saddr=" + encodeURIComponent(from) + "&" : "") + "daddr=" + encodeURIComponent(to) + "&dirflg=d";
+  const googleMaps = (from, to) => "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + encodeURIComponent(from) : "") + "&destination=" + encodeURIComponent(to) + "&travelmode=driving";
+  function mapCard(m) {
+    const card = document.createElement("div"); card.className = "mapcard";
+    const head = document.createElement("div"); head.className = "maphead";
+    const title = document.createElement("strong"); title.textContent = "🗺️ " + (m.fromLabel || m.from || "Home") + " → " + (m.toLabel || m.to);
+    const info = document.createElement("small"); info.textContent = m.miles ? m.miles + " miles · about " + fmtDrive(m.minutes) + " (typical, without traffic)" : "Finding the route…";
+    head.append(title, info);
+    const mapEl = document.createElement("div"); mapEl.className = "mapbox";
+    const links = document.createElement("div"); links.className = "linkrow";
+    const mk = (href, label, primary) => { const a = document.createElement("a"); a.className = "btn" + (primary ? " primary" : "") + " linkbtn"; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = label; links.append(a); };
+    mk(appleMaps(m.useCurrent ? "" : m.from, m.to), "Open in Apple Maps · live traffic ↗", true);
+    mk(googleMaps(m.useCurrent ? "" : m.from, m.to), "Google Maps ↗");
+    card.append(head, mapEl, links);
+    const draw = () => loadLeaflet().then((L) => {
+      if (!m.shape || !m.shape.length) return;
+      const map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+      const line = L.polyline(m.shape, { color: "#2ec5ff", weight: 5, opacity: .9 }).addTo(map);
+      L.circleMarker(m.shape[0], { radius: 7, color: "#fff", weight: 2, fillColor: "#2fbf71", fillOpacity: 1 }).addTo(map).bindTooltip(m.fromLabel || "Start");
+      L.circleMarker(m.shape[m.shape.length - 1], { radius: 7, color: "#fff", weight: 2, fillColor: "#e5604d", fillOpacity: 1 }).addTo(map).bindTooltip(m.toLabel || "Destination");
+      map.fitBounds(line.getBounds(), { padding: [18, 18] });
+      setTimeout(() => map.invalidateSize(), 300);
+    }).catch(() => { mapEl.textContent = "The map couldn't load. The buttons below still open directions."; mapEl.classList.add("mapfail"); });
+    if (m.shape) setTimeout(draw, 50);
+    else if (state.settings.workerUrl) {
+      syncPost({ action: "route", from: m.from, to: m.to }).then((r) => {
+        if (!r || r.error) { info.textContent = (r && r.error) || "Couldn't find a route."; mapEl.remove(); return; }
+        m.miles = r.miles; m.minutes = r.minutes; m.shape = r.shape; m.fromLabel = r.from.name; m.toLabel = r.to.name;
+        title.textContent = "🗺️ " + m.fromLabel + " → " + m.toLabel;
+        info.textContent = m.miles + " miles · about " + fmtDrive(m.minutes) + " (typical, without traffic)";
+        save(); draw();
+      }).catch(() => { info.textContent = "Directions are unavailable right now. The buttons below still work."; mapEl.remove(); });
+    }
+    return card;
+  }
+  const fmtDrive = (n) => { n = Math.round(n || 0); return n < 60 ? n + " min" : Math.floor(n / 60) + " hr" + (n % 60 ? " " + (n % 60) + " min" : ""); };
+  function applyMapCommand(arg, maps) {
+    const p = String(arg || "").split("|").map((x) => x.trim()); if (!p[1] && !p[0]) return null;
+    let from = p[1] ? p[0] : "", to = p[1] || p[0];
+    const useCurrent = /^(here|current location|my location)$/i.test(from);
+    if (!from || useCurrent) from = state.settings.home || "Helendale, California";
+    maps.push({ from, to, useCurrent }); return null;
+  }
+
   // ---------- silver buying windows and premium ----------
   function parseWindows(text) {
     const t = String(text || ""), out = [], re = /(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|–|—|to|through|thru|until)\s*(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?/gi; let r;
@@ -3396,8 +3521,10 @@
       const who = document.createElement("span");
       who.className = "who"; who.textContent = meta && meta.label ? meta.label : "DOT";
       const parts = splitBlocks(text);
-      p.append(who, document.createTextNode(parts.spoken));
+      const body = document.createElement("span"); body.className = "dot-text"; body.textContent = parts.spoken;
+      p.append(who, body);
       let sgi = 0; parts.blocks.forEach((b) => p.append(outlineCard(b, parts.spoken, meta, b.kind === "suggest" ? sgi++ : -1)));
+      if (meta && meta.maps && meta.maps.length) meta.maps.forEach((m) => p.append(mapCard(m)));
       if (meta && meta.links && meta.links.length) p.append(linksEl(meta.links));
       const se = sourcesEl(meta); if (se) p.append(se);
       if (parts.spoken.trim()) {
@@ -3488,7 +3615,7 @@ Use MEMO only for things worth keeping long term and only for what he actually s
       `BRIEFING
 When ${name} asks for a briefing, gather everything with your tools first: Helendale weather, his calendar for today if you have a calendar tool, silver prices with his stack, and the top three national news headlines from one web search.
 Then deliver one spoken rundown of about 170 words in this order:
-a short greeting suited to the time of day; the weather now, the high and low, and anything notable; today's schedule, or say his calendar is clear; silver in two sentences covering price and direction, buying window status, and stack progress; his to-do list in one sentence, naming overdue and due-today items and how many others are open; whether today's Bible question is done and his current streak, from DAILY BIBLE QUESTION, in one sentence; one market sentence from get_stocks for his watchlist, such as how many are up or down and the biggest mover, noting if the market is closed; if a book review is due, mention it in a few words; bills due within 7 days or overdue, from his bills and due dates list, in one sentence with amounts, or say nothing is due this week; if any Family Bank payments are due within 7 days, late, or a loan request awaits the board, one sentence on that; birthdays and anniversaries in the next 7 days, from his saved dates, in one sentence with the day and age or years when listed, or say nothing; three headlines in one sentence each; then close with one short question or suggestion.
+a short greeting suited to the time of day; the weather now, the high and low, and anything notable; today's schedule, or say his calendar is clear; silver in two sentences covering price and direction, buying window status, and stack progress; his to-do list in one sentence, naming overdue and due-today items and how many others are open; whether today's Bible question is done and his current streak, from DAILY BIBLE QUESTION, in one sentence; any active National Weather Service alerts for his towns in one sentence, or say nothing about alerts if there are none; one market sentence from get_stocks for his watchlist, such as how many are up or down and the biggest mover, noting if the market is closed; if a book review is due, mention it in a few words; bills due within 7 days or overdue, from his bills and due dates list, in one sentence with amounts, or say nothing is due this week; if any Family Bank payments are due within 7 days, late, or a loan request awaits the board, one sentence on that; birthdays and anniversaries in the next 7 days, from his saved dates, in one sentence with the day and age or years when listed, or say nothing; three headlines in one sentence each; then close with one short question or suggestion.
 Do not give the full silver report unless he asks for it, and do not state the clock time. If any source is unavailable, say so in a few words and continue with the rest.`,
 
       `SCRIPTURE AND SERMON PREP
@@ -3544,6 +3671,15 @@ ${coachForPrompt()}
 When a message begins with [Coaching check-in, started from the app] or [Weekly coaching session, started from the app], you are coaching. Coaching voice: direct, warm, and focused; drop the dry and sardonic humor while coaching; keep your candor. Style: ${({ challenge: "mostly challenge: press him on follow-through, name excuses kindly but plainly, and raise the bar", balance: "a balance leaning toward challenge: affirm real progress, then press on what is next", encourage: "mostly encourage: build on strengths and momentum, and still be honest" })[coach().style]}.
 How to coach: ask one open question at a time and let him think; listen more than you advise; reflect back what he said in a sentence before the next question; help him find his own answer before offering yours; tie questions to his goals, faith, and the records you can see. Ask permission before going into a sensitive area. You coach goals, growth, decisions, and follow-through; you are not a counselor or therapist. If he raises grief, depression, a crisis, or a health concern, respond with care and encourage the right support instead of coaching it.
 Commitments: when he commits to a specific action, add one final line: COACH_COMMIT: the commitment in his words | due date YYYY-MM-DD if he gave one | area. When he says one is done: COACH_DONE: id. If he drops one: COACH_DROP: id. After he answers a coaching question, add: COACH_LOG: area | your question in brief | his answer in brief. Never read these lines aloud. In a briefing, mention commitments that are due today or overdue in one sentence.`,
+
+      `WEATHER ALERTS
+Official National Weather Service alerts for his towns (High Desert wind, heat, blowing dust, fire weather, flooding, and winter weather):
+${alertsForPrompt()}
+For a fresh check or other towns, call get_weather_alerts. Report alerts exactly as the National Weather Service states them: the alert name, area, and end time. When an alert is active, add one or two practical points for the High Desert: for wind or dust, secure loose items and take care on Interstate 15 and Highway 58 where visibility can drop; for heat, water, shade, and checking on older church members and neighbors. Never invent or upgrade an alert.`,
+
+      `MAPS AND DIRECTIONS
+His home for directions: ${s.home || "Helendale, California"}.
+For distance or drive time, call get_directions; its times are typical driving times without traffic, so say "about" and "without traffic." Whenever you give directions or a drive time, add one final line, never read aloud: MAP: starting point | destination (write "here" as the starting point if he says from where he is now; leave it out to start from home). The app shows a map of the route with buttons that open Apple Maps for live traffic and turn-by-turn navigation, so do not list turn-by-turn steps; give the distance, the time, and the main roads in a sentence.`,
 
       `WEBSITES
 You can open websites for ${name}. Add one final line, never read aloud: OPEN_URL: web address or saved shortcut name | short label. The app shows a button he taps to open the page, since browsers only open pages from his tap; so say "Here's [site], tap the button to open it," never that it is already open.
@@ -3698,6 +3834,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Access-Code": s.accessCode || "" },
         body: JSON.stringify({ system: systemPrompt(), system_doc: (docSent = writingDoc()) ? docSent : "", messages, attachments: atts, prior_silver: priorSilver(),
+          alert_places: alertPlaces(), home: s.home || "Helendale, California",
           stack: { holdings: s.stackOz, goal: s.stackGoal, window: s.buyWindow, premium: s.premium, window_status: windowStatus(s.buyWindow) },
           watchlist: String(s.watchlist || "").split(/[,\s]+/).filter(Boolean), shares: s.shares || {} })
       });
@@ -3719,8 +3856,8 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       reply = reply.replace(/^\s*STACK:\s*([\d.]+).*$/gim, (m, n) => { stackNew = Number(n); return ""; }).trim() || "Noted.";
       if (stackNew !== null && !isNaN(stackNew)) state.settings.stackOz = stackNew;
       recordSilver(data.metals);
-      const listChanges = [], opens = [];
-      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
+      const listChanges = [], opens = [], maps = [];
+      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|MAP|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
         const C = cmd.toUpperCase();
         if (C.startsWith("TIMER_")) {
           let tm = null;
@@ -3730,7 +3867,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
           if (tm) listChanges.push(tm);
           return "";
         }
-        const msg = C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim())
+        const msg = C === "MAP" ? applyMapCommand(arg.trim(), maps) : C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim())
           : (C.startsWith("BOOK_") || C === "PLAYBOOK") ? applyBookCommand(C, arg.trim()) : applyListCommand(C, arg.trim());
         if (msg) listChanges.push(msg);
         return "";
@@ -3740,6 +3877,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       }
       const meta = { checked: Array.isArray(data.checked) ? data.checked : [], sources: Array.isArray(data.sources) ? data.sources.slice(0, 6) : [] };
       if (opens.length) meta.links = opens.slice(0, 4);
+      if (maps.length) meta.maps = maps.slice(0, 2);
       if (docSent && docCh) { meta.docCh = docCh; try { meta.sugIds = storeSuggestions(reply, docCh); } catch (e) {} }
       state.history.push(opts.hidden ? { role: "user", content: text, hidden: true } : { role: "user", content: text }, { role: "assistant", content: reply, meta });
       if (state.history.length > 200) state.history = state.history.slice(-200);
@@ -4234,7 +4372,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   function openSettings() {
     const s = state.settings;
     $("sWorker").value = s.workerUrl; $("sCode").value = s.accessCode; $("sName").value = s.callsign;
-    $("sRate").value = s.rate; $("sPitch").value = s.pitch; $("sSpeak").checked = s.autoSpeak; $("sNotes").value = s.notes;
+    $("sRate").value = s.rate; $("sPitch").value = s.pitch; $("sSpeak").checked = s.autoSpeak; $("sNotes").value = s.notes; $("sHome").value = s.home || ""; $("sAlertPlaces").value = s.alertPlaces || "";
     $("sEngine").value = s.engine; $("sLong").value = String(s.longVoice ?? 800); $("sFx").checked = s.fx; $("sConvo").checked = s.convo;
     $("sOz").value = s.stackOz; $("sGoal").value = s.stackGoal; $("sWin").value = s.buyWindow; $("sPrem").value = s.premium; $("sDaily").checked = s.dailyReport;
     $("sTone").value = s.tone; $("sHumor").value = s.humor; $("sLength").value = s.length; $("sFollow").value = s.followups;
@@ -4263,6 +4401,8 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       pitch: Number($("sPitch").value),
       autoSpeak: $("sSpeak").checked,
       notes: $("sNotes").value.trim(),
+      home: $("sHome").value.trim() || "Helendale, California",
+      alertPlaces: $("sAlertPlaces").value.trim() || "Helendale, California; Barstow, California",
       engine: $("sEngine").value,
       longVoice: Number($("sLong").value) || 0,
       fx: $("sFx").checked,
@@ -4377,6 +4517,9 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   setTimeout(() => { try { dueAlertOnOpen(); } catch (e) {} try { dateAlertOnOpen(); } catch (e) {} }, 900);
   setTimeout(() => { try { coachOffer(); } catch (e) {} }, 2500);
   setTimeout(() => { try { dqOffer(); } catch (e) {} }, 3200);
+  setTimeout(() => { try { renderAlertBadge(); checkAlerts(true); } catch (e) {} }, 3800);
+  setInterval(() => { try { if (!document.hidden) checkAlerts(true); } catch (e) {} }, 30 * 60000);
+  $("wxBadge").onclick = () => { (wxAlerts && wxAlerts.alerts || []).forEach((a) => logEl.append(alertCard(a))); scrollDown(); };
   setInterval(() => { try { if (!document.hidden) dqOffer(); } catch (e) {} }, 10 * 60000);
   setInterval(() => { try { if (!document.hidden) coachOffer(); } catch (e) {} }, 5 * 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { coachOffer(); } catch (e) {} }, 2500); });
