@@ -653,7 +653,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 52</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 53</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -4438,10 +4438,18 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   $("trExit").onclick = () => { state.tr.on = false; save(); renderTrBar(); note("Translator mode off."); };
   $("rTimerStop").onclick = () => { const r = stopTimer(false); if (r) note("Reading timer stopped: " + mins(r.mins) + " logged" + (r.bk ? " for " + r.bk.title : "") + "."); };
   $("rTimerAdd").onclick = () => { if (state.timer) { state.timer.end += 5 * 60000; state.timer.minutes += 5; save(); runTimer(); } };
+  // Close a panel only when a tap starts and ends outside it. On iPad the keyboard can shift the panel
+  // mid-tap, which used to make a tap on a text box look like a tap outside and close the panel.
+  function backdropClose(d) {
+    let downOutside = false;
+    const outside = (e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    d.addEventListener("pointerdown", (e) => { downOutside = e.target === d && outside(e) && !(document.activeElement && d.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); });
+    d.addEventListener("click", (e) => { const ok = downOutside && e.target === d && outside(e); downOutside = false; if (ok) d.close(); });
+  }
   const wrDlg = $("wrDlg");
   $("wrBtn").onclick = () => { const f = writing().focus; wrBookId = f ? f.book : null; wrEdit = null; renderWriting(); wrDlg.showModal(); };
   $("wrClose").onclick = () => wrDlg.close();
-  wrDlg.addEventListener("click", (e) => { if (e.target === wrDlg) wrDlg.close(); });
+  backdropClose(wrDlg);
   $("wrOpen").onclick = () => { const f = writing().focus; wrBookId = f ? f.book : null; wrEdit = f && f.ch ? f.ch : null; renderWriting(); wrDlg.showModal(); };
   $("wrNext").onclick = () => focusNext();
   $("wrDone").onclick = () => { writing().focus = null; save(); renderWrBar(); note("Writing desk closed."); };
@@ -4450,11 +4458,11 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   const dtDlg = $("dtDlg");
   $("dtBtn").onclick = () => { dtEditing = null; renderDates(); dtDlg.showModal(); };
   $("dtClose").onclick = () => dtDlg.close();
-  dtDlg.addEventListener("click", (e) => { if (e.target === dtDlg) dtDlg.close(); });
+  backdropClose(dtDlg);
   const fbDlg = $("fbDlg");
   $("fbBtn").onclick = () => { renderFbank(); fbDlg.showModal(); };
   $("fbClose").onclick = () => fbDlg.close();
-  fbDlg.addEventListener("click", (e) => { if (e.target === fbDlg) fbDlg.close(); });
+  backdropClose(fbDlg);
   const booksDlg = $("booksDlg");
   const showBkTab = (play) => { $("bkPath").style.display = play ? "none" : "grid"; $("bkPlay").style.display = play ? "grid" : "none";
     $("bkTabPath").className = "btn" + (play ? "" : " primary"); $("bkTabPlay").className = "btn" + (play ? " primary" : ""); };
@@ -4462,11 +4470,11 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   $("bkTabPath").onclick = () => showBkTab(false);
   $("bkTabPlay").onclick = () => showBkTab(true);
   $("bkClose").onclick = () => booksDlg.close();
-  booksDlg.addEventListener("click", (e) => { if (e.target === booksDlg) booksDlg.close(); });
+  backdropClose(booksDlg);
   const stockDlg = $("stockDlg");
   $("stockBtn").onclick = () => { renderStocks(); stockDlg.showModal(); if (state.settings.workerUrl) loadQuotes(); };
   $("stkClose").onclick = () => stockDlg.close();
-  stockDlg.addEventListener("click", (e) => { if (e.target === stockDlg) stockDlg.close(); });
+  backdropClose(stockDlg);
   $("stkRefresh").onclick = loadQuotes;
   $("stkSyms").onchange = () => { state.settings.watchlist = $("stkSyms").value.toUpperCase().trim(); save(); renderStocks(); loadQuotes(); };
   $("stkAsk").onclick = () => { stockDlg.close(); unlockSpeech(); lastInputVoice = false; ask("How are my stocks doing today?"); };
@@ -4474,11 +4482,11 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   const studyDlg = $("studyDlg");
   $("bibleBtn").onclick = () => { renderDq(); studyDlg.showModal(); };
   $("studyClose").onclick = () => studyDlg.close();
-  studyDlg.addEventListener("click", (e) => { if (e.target === studyDlg) studyDlg.close(); });
+  backdropClose(studyDlg);
   const debtDlg = $("debtDlg");
   $("debtBtn").onclick = () => { renderDebts(); debtDlg.showModal(); };
   $("debtClose").onclick = () => debtDlg.close();
-  debtDlg.addEventListener("click", (e) => { if (e.target === debtDlg) debtDlg.close(); });
+  backdropClose(debtDlg);
   $("dAdd").onclick = () => {
     const msg = applyDebtCommand("DEBT_ADD", [$("dName").value, $("dBal").value, $("dApr").value, $("dMin").value].join("|"));
     if (!msg) { alert("Enter at least a name and a balance."); return; }
@@ -4487,7 +4495,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   const listDlg = $("listDlg");
   $("listBtn").onclick = () => { renderList(); listDlg.showModal(); };
   $("listClose").onclick = () => listDlg.close();
-  listDlg.addEventListener("click", (e) => { if (e.target === listDlg) listDlg.close(); });
+  backdropClose(listDlg);
   const addTodo = () => { const v = $("todoIn").value.trim(); if (!v) return; applyListCommand("TODO_ADD", v); $("todoIn").value = ""; save(); renderList(); };
   const addNote = () => { const v = $("noteIn").value.trim(); if (!v) return; applyListCommand("NOTE", v); $("noteIn").value = ""; save(); renderList(); };
   $("todoAdd").onclick = addTodo; $("noteAdd").onclick = addNote;
@@ -4500,7 +4508,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
   $("clearBtn").onclick = () => {
     if (confirm("Clear the whole conversation? Your settings stay.")) { state.history = []; save(); render(); dlg.close(); }
   };
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  backdropClose(dlg);
   $("sPalette").addEventListener("change", () => applyPalette($("sPalette").value));
   dlg.addEventListener("close", () => applyPalette(state.settings.palette));
 
