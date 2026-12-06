@@ -225,6 +225,17 @@
   .maphead { display: grid; gap: 2px; padding: 10px 12px; } .maphead small { color: var(--muted); }
   .mapbox { height: 240px; background: #0d1520; } .mapbox.mapfail { height: auto; padding: 12px; color: var(--muted); font-size: .9rem; }
   .mapcard .linkrow { padding: 0 12px 10px; }
+  .visbar { border-color: rgba(255,190,90,.55) !important; }
+  .viscard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 5px; background: rgba(255,255,255,.03); }
+  .viscard.top { border-color: rgba(255,190,90,.6); background: rgba(255,190,90,.06); }
+  .vis-area { font: 600 .74rem var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+  .vis-text { font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
+  .vis-line { font-size: .9rem; color: var(--muted); } .vis-identity { font-style: italic; font-size: .95rem; }
+  .vis-plan { font-size: .88rem; border-left: 2px solid var(--line); padding-left: 8px; }
+  .vis-belief { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; } .vis-belief > div { height: 100%; background: linear-gradient(90deg, #e0b341, #2fbf71); }
+  #visBody select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  #visBody details[open] { display: grid; gap: 8px; } #visBody summary { cursor: pointer; font-family: var(--display); color: var(--amber); }
+  #visBody .sug-act .btn { background: transparent; color: var(--text); border-color: var(--line); }
   .coach-btn { border-color: rgba(255,190,90,.55) !important; }
   .coachrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .coachrow > span:first-child { min-width: 110px; color: var(--muted); }
   .coachrow select, .coachrow input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
@@ -251,7 +262,7 @@
   .outline .obody.draft { font: 1rem/1.55 Georgia, "Times New Roman", serif; white-space: pre-wrap; }
   .addrow input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
   .empty-note { color: var(--muted); font-size: .9rem; margin: 4px 0; }
-  @media (min-width: 1001px) and (max-width: 1240px) { header > span { gap: 6px !important; } header .brief-btn { padding: 0 10px 0 9px; font-size: .92rem; gap: 5px; } }
+  @media (min-width: 1001px) and (max-width: 1380px) { header > span { gap: 4px !important; } header .brief-btn { padding: 0 8px 0 7px; font-size: .86rem; gap: 4px; } header .brief-btn svg { width: 17px; height: 17px; } }
   @media (max-width: 600px) { header > span { overflow-x: auto; min-width: 0; gap: 6px !important; margin-left: 10px; scrollbar-width: none; padding: 2px 0; } header > span::-webkit-scrollbar { display: none; } header > span > button { flex: none; width: 40px !important; height: 40px; } }
   @media (max-width: 1000px) { header .brief-btn span { display: none; } header .brief-btn { padding: 0; width: 44px; justify-content: center; } }
   @media (max-width: 420px) { .brief-btn span { display: none; } .brief-btn { padding: 0; width: 44px; justify-content: center; } }
@@ -378,6 +389,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
       <span>List</span><b class="count" id="listCount"></b>
     </button>
+    <button class="icon-btn brief-btn" id="visBtn" aria-label="Vision and manifesting">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      <span>Vision</span>
+    </button>
     <button class="icon-btn brief-btn" id="wrBtn" aria-label="Writing desk">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span>Writing</span>
@@ -497,6 +512,14 @@
       </span>
     </div>
     <button class="wxchip" id="wxBadge" hidden></button>
+    <div class="trbar visbar" id="visBar" hidden>
+      <span>🎯 Manifesting mode</span>
+      <span style="display:flex;gap:8px">
+        <button class="btn" id="visOpen">Vision</button>
+        <button class="btn" id="visPractice">Practice</button>
+        <button class="btn" id="visExit">Exit</button>
+      </span>
+    </div>
     <div class="trbar" id="wrBar" hidden>
       <span id="wrLabel"></span>
       <span style="display:flex;gap:8px">
@@ -518,6 +541,14 @@
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></svg>
     </button>
   </footer>
+
+  <dialog id="visDlg">
+    <div class="sheet">
+      <h2 tabindex="-1" autofocus style="outline:none">Vision</h2>
+      <div id="visBody" style="display:grid;gap:10px"></div>
+      <div class="actions"><span></span><button class="btn primary" id="visClose">Close</button></div>
+    </div>
+  </dialog>
 
   <dialog id="wrDlg">
     <div class="sheet">
@@ -653,7 +684,7 @@
       <h2 style="font-size:1.05rem;margin-top:6px">Sync across devices</h2>
       <label class="check"><input id="sSync" type="checkbox"> Keep this device in sync with my other devices</label>
       <small id="syncStatus" style="color:var(--muted)">Off on this device.</small>
-      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 53</small>
+      <small style="color:var(--muted);display:block;margin-top:6px">DOT app version 54</small>
       <button class="btn" id="syncNowBtn" style="justify-self:start">Sync now</button>
       <div class="field">
         <label for="bkSel">Restore from a backup</label>
@@ -802,9 +833,9 @@
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s) return { settings: { ...DEFAULTS, ...s.settings }, history: Array.isArray(s.history) ? s.history : [],
-        todos: Array.isArray(s.todos) ? s.todos : [], qnotes: Array.isArray(s.qnotes) ? s.qnotes : [], debts: Array.isArray(s.debts) ? s.debts : [], bills: Array.isArray(s.bills) ? s.bills : [], nextId: s.nextId || 1, tr: s.tr || { on: false, lang: "Spanish" }, study: s.study || null, books: s.books || null, fbank: s.fbank || null, dates: s.dates || null, writing: s.writing || null, sites: s.sites || null, coach: s.coach || null, dq: s.dq || null };
+        todos: Array.isArray(s.todos) ? s.todos : [], qnotes: Array.isArray(s.qnotes) ? s.qnotes : [], debts: Array.isArray(s.debts) ? s.debts : [], bills: Array.isArray(s.bills) ? s.bills : [], nextId: s.nextId || 1, tr: s.tr || { on: false, lang: "Spanish" }, study: s.study || null, books: s.books || null, fbank: s.fbank || null, dates: s.dates || null, writing: s.writing || null, sites: s.sites || null, coach: s.coach || null, dq: s.dq || null, vision: s.vision || null };
     } catch (e) {}
-    return { settings: { ...DEFAULTS }, history: [], todos: [], qnotes: [], debts: [], bills: [], nextId: 1, tr: { on: false, lang: "Spanish" }, study: null, books: null, fbank: null, dates: null, writing: null, sites: null, coach: null, dq: null };
+    return { settings: { ...DEFAULTS }, history: [], todos: [], qnotes: [], debts: [], bills: [], nextId: 1, tr: { on: false, lang: "Spanish" }, study: null, books: null, fbank: null, dates: null, writing: null, sites: null, coach: null, dq: null, vision: null };
   }
   let state = load();
   function writeLocal() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -1187,7 +1218,7 @@
   }
 
   // ---------- sync between devices ----------
-  const SYNC_SECTIONS = ["settings", "history", "todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "tr", "metals"];
+  const SYNC_SECTIONS = ["settings", "history", "todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "vision", "tr", "metals"];
   const LOCAL_ONLY = ["workerUrl", "accessCode", "voiceURI", "syncOn"];
   const SKEY = "dot.sync";
   let syncMeta = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } })() || { times: {}, hashes: {}, rev: 0, lastSync: 0 };
@@ -1210,7 +1241,7 @@
     else if (k === "metals") saveMetals(v || {});
     else state[k] = v;
   }
-  const GUARDED = ["debts", "bills", "todos", "qnotes", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"];
+  const GUARDED = ["debts", "bills", "todos", "qnotes", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "vision"];
   function isEmptySection(k, v) {
     if (v === null || v === undefined) return true;
     if (Array.isArray(v)) return v.length === 0;
@@ -1219,6 +1250,7 @@
     if (k === "dates") return !(v.items || []).length;
     if (k === "sites") return !(v.items || []).length;
     if (k === "dq") return !(v.items || []).length;
+    if (k === "vision") return !(v.desires || []).length && !(v.practice || []).length;
     if (k === "coach") return !(v.commits || []).length && !(v.log || []).length && !(v.asks || []).length && !v.lastSession;
     if (k === "writing") return !(v.books || []).some((b) => (b.chapters || []).length || Object.keys(b.check || {}).length || (b.notes || []).length || (b.style || []).length || (b.aiLog || []).length || (b.editLog || []).length || (b.sugs || []).length || b.audience || b.voice);
     if (k === "fbank") return !(v.loans || []).length && !(v.ledger || []).length;
@@ -1249,7 +1281,7 @@
   function fixIds() {
     let mx = state.nextId || 1;
     const scan = (arr) => (arr || []).forEach((x) => { if (x && x.id >= mx) mx = x.id + 1; });
-    scan(state.todos); scan(state.qnotes); scan(state.debts); scan(state.bills); if (state.fbank) { scan(state.fbank.loans); scan(state.fbank.ledger); } if (state.dates) scan(state.dates.items); if (state.sites) scan(state.sites.items); if (state.coach) scan(state.coach.commits); if (state.writing) (state.writing.books || []).forEach((b) => { scan([b]); scan(b.chapters); scan(b.sugs); }); if (state.books) { scan(state.books.list); scan(state.books.playbook); }
+    scan(state.todos); scan(state.qnotes); scan(state.debts); scan(state.bills); if (state.fbank) { scan(state.fbank.loans); scan(state.fbank.ledger); } if (state.dates) scan(state.dates.items); if (state.sites) scan(state.sites.items); if (state.coach) scan(state.coach.commits); if (state.vision) scan(state.vision.desires); if (state.writing) (state.writing.books || []).forEach((b) => { scan([b]); scan(b.chapters); scan(b.sugs); }); if (state.books) { scan(state.books.list); scan(state.books.playbook); }
     state.nextId = mx;
   }
   function syncStatus(msg) { const el = $("syncStatus"); if (el) el.textContent = msg; }
@@ -1357,9 +1389,9 @@
     if (!src) { alert("That backup is empty."); return; }
     if (!confirm("Restore this backup?\n\n" + (describe(src) || "") + "\n\nYour current lists, debts, Bible plan, and reading path will be replaced. A copy of what you have now is saved first.")) return;
     backupNow("before restore");
-    ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"].forEach((k) => { if (k in src) state[k] = src[k]; });
+    ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "vision"].forEach((k) => { if (k in src) state[k] = src[k]; });
     fixIds(); writeLocal();
-    if (state.settings.syncOn) { const now = Date.now(); ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq"].forEach((k) => { syncMeta.times[k] = now; }); rehash(); saveMeta(); syncNow(false); }
+    if (state.settings.syncOn) { const now = Date.now(); ["todos", "qnotes", "debts", "bills", "study", "books", "fbank", "dates", "writing", "sites", "coach", "dq", "vision"].forEach((k) => { syncMeta.times[k] = now; }); rehash(); saveMeta(); syncNow(false); }
     refreshAll(); note("Backup restored: " + describe(src) + ".");
     fillBackups();
   }
@@ -2355,7 +2387,7 @@
     if (kind === "session") C.lastSession = today; else { C.asks.push(today); if (C.asks.length > 60) C.asks = C.asks.slice(-60); }
     save(); unlockSpeech(); lastInputVoice = false;
     ask(kind === "session"
-      ? "[Weekly coaching session, started from the app] Lead my weekly coaching session now. Go one step at a time and wait for my answer after each: 1) my wins this week; 2) each commitment that is due or overdue, briefly; 3) what did not go as planned and what I learned; 4) my focus for the coming week in my coaching areas; 5) one to three specific commitments with due dates. Begin with step 1: one short greeting and one question."
+      ? "[Weekly coaching session, started from the app] Lead my weekly coaching session now. Go one step at a time and wait for my answer after each: 1) my wins this week; 2) each commitment that is due or overdue, briefly; 3) what did not go as planned and what I learned; 4) my focus for the coming week in my coaching areas; 5) one to three specific commitments with due dates." + (visActive().length ? " Within step 4, also review my manifesting work: progress toward my top desires, which belief grew stronger and which one pushed back this week, and whether any desire needs adjusting." : "") + " Begin with step 1: one short greeting and one question."
       : "[Coaching check-in, started from the app] Ask me one coaching question now about one of my coaching areas. Choose what matters most this week: an open or overdue commitment, a goal, or recent progress you can see in my records. Rotate areas from recent check-ins. One open question, under 40 words, with at most a few words of greeting, then wait for my answer.", false, { hidden: true });
   }
   function findCommit(ref) { const C = coach(), t = String(ref || "").trim().replace(/^#/, "").toLowerCase(); if (!t) return null; return C.commits.find((x) => String(x.id) === t) || C.commits.find((x) => x.text.toLowerCase().includes(t)) || null; }
@@ -2599,6 +2631,128 @@
     const useCurrent = /^(here|current location|my location)$/i.test(from);
     if (!from || useCurrent) from = state.settings.home || "Helendale, California";
     maps.push({ from, to, useCurrent }); return null;
+  }
+
+  // ---------- manifesting mode: clarity, belief, plans, daily practice ----------
+  const VIS_AREAS = ["Money", "Health", "Family", "Work and legacy", "Personal growth", "Lifestyle"];
+  function vision() {
+    if (!state.vision) state.vision = { desires: [], practice: [], mode: false, daily: true, balance: "even", offered: "" };
+    const V = state.vision; ["desires", "practice"].forEach((k) => { if (!Array.isArray(V[k])) V[k] = []; });
+    return V;
+  }
+  const visActive = () => vision().desires.filter((d) => d.status === "active");
+  const fmtDateY = (s) => { try { return parseYmd(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); } catch (e) { return s; } };
+  const visTop = () => visActive().filter((d) => d.top);
+  function findDesire(ref) { const t = String(ref || "").trim().replace(/^#/, "").toLowerCase(); if (!t) return null; const L = vision().desires; return L.find((d) => String(d.id) === t) || L.find((d) => (d.text || "").toLowerCase().includes(t)) || null; }
+  function practiceStreak() {
+    const days = new Set(vision().practice.map((p) => p.date)); let n = 0; const d = new Date();
+    if (!days.has(todayStr())) d.setDate(d.getDate() - 1);
+    while (days.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function applyVisionCommand(cmd, arg) {
+    const V = vision(), p = String(arg || "").split("|").map((x) => x.trim());
+    if (cmd === "VISION_MODE") { V.mode = !/^off/i.test(p[0] || "on"); renderVisBar(); return V.mode ? "Manifesting mode on" : "Manifesting mode off"; }
+    if (cmd === "VISION_DESIRE") {
+      if (!p[1]) return null;
+      const area = VIS_AREAS.find((a) => (p[0] || "").toLowerCase().startsWith(a.toLowerCase().split(" ")[0])) || p[0] || "Other";
+      let d = V.desires.find((x) => x.text.toLowerCase() === p[1].toLowerCase());
+      const isNew = !d; if (!d) { d = { id: state.nextId++, created: todayStr(), status: "active", top: false, obstacles: [] }; V.desires.push(d); }
+      Object.assign(d, { area, text: p[1], core: p[2] || d.core || "", measure: p[3] || d.measure || "", by: /^\d{4}-\d{2}-\d{2}$/.test(p[4] || "") ? p[4] : (d.by || ""), identity: p[5] || d.identity || "", belief: Math.max(0, Math.min(10, parseInt(p[6], 10) || d.belief || 0)) || null, why: p[7] || d.why || "", updated: todayStr() });
+      return (isNew ? "🎯 Desire recorded: " : "🎯 Desire updated: ") + d.text + (d.by ? " (by " + fmtDateY(d.by) + ")" : "");
+    }
+    const d = findDesire(p[0]);
+    if (cmd === "VISION_TOP") {
+      const ids = String(arg || "").split(/[,|]/).map((x) => findDesire(x)).filter(Boolean).slice(0, 3); if (!ids.length) return null;
+      V.desires.forEach((x) => (x.top = ids.includes(x))); return "Top desires set: " + ids.map((x) => x.text).join("; ");
+    }
+    if (!d) return null;
+    if (cmd === "VISION_UPDATE") {
+      const f = (p[1] || "").toLowerCase(), v = p.slice(2).join(" | "), map = { statement: "text", text: "text", core: "core", measure: "measure", by: "by", date: "by", identity: "identity", belief: "belief", why: "why", feeling: "why", area: "area" };
+      if (!map[f]) return null; d[map[f]] = map[f] === "belief" ? Math.max(0, Math.min(10, parseInt(v, 10) || 0)) : v; d.updated = todayStr();
+      return map[f] === "belief" ? "Belief in \"" + d.text + "\": " + d[map[f]] + "/10" : null;
+    }
+    if (cmd === "VISION_OBSTACLE") { if (!p[2]) return null; d.obstacles = d.obstacles || []; d.obstacles.push({ kind: /^in/i.test(p[1]) ? "inner" : "outer", text: p[2], plan: p[3] || "" }); if (d.obstacles.length > 8) d.obstacles = d.obstacles.slice(-8); return "Plan added for \"" + d.text + "\": " + (p[3] || p[2]); }
+    if (cmd === "VISION_PARK") { d.status = "parked"; d.top = false; return "Parked for later: " + d.text; }
+    if (cmd === "VISION_ACHIEVED") { d.status = "achieved"; d.top = false; d.achieved = todayStr(); return "🎉 Achieved: " + d.text; }
+    if (cmd === "VISION_ACTIVATE") { d.status = "active"; return "Back in play: " + d.text; }
+    return null;
+  }
+  function applyPracticeCommand(arg) {
+    const V = vision(), p = String(arg || "").split("|").map((x) => x.trim());
+    V.practice = V.practice.filter((x) => x.date !== todayStr()); V.practice.push({ date: todayStr(), action: p[1] || p[0] || "" });
+    if (V.practice.length > 400) V.practice = V.practice.slice(-400);
+    return "Practice done · streak " + practiceStreak() + " day" + (practiceStreak() === 1 ? "" : "s") + (p[1] ? " · today's action: " + p[1] : "");
+  }
+  function visionForPrompt() {
+    const V = vision(), A = visActive(), today = todayStr();
+    const line = (d) => "- #" + d.id + (d.top ? " [TOP]" : "") + " [" + d.area + "] " + d.text + (d.by ? " — by " + fmtDateY(d.by) + (d.by < today ? " (date passed)" : "") : "") + (d.measure ? "; measure: " + d.measure : "") + (d.core ? "; core want: " + d.core : "") + (d.why ? "; why it matters: " + d.why : "") + (d.identity ? "; identity: " + d.identity : "") + (d.belief ? "; belief " + d.belief + "/10" : "; belief not rated") +
+      ((d.obstacles || []).length ? "; plans: " + d.obstacles.map((o) => o.kind + " obstacle \"" + o.text + "\" → " + (o.plan || "no plan yet")).join(" / ") : "; no obstacle plans yet");
+    const parked = V.desires.filter((d) => d.status === "parked"), done = V.desires.filter((d) => d.status === "achieved");
+    return "Mode is " + (V.mode ? "ON" : "off") + ". Balance setting: " + ({ inner: "lean toward the inner game this week", even: "even balance of inner game and practical steps", outer: "lean toward practical steps this week" })[V.balance || "even"] + ". Daily practice streak: " + practiceStreak() + " days; done today: " + (V.practice.some((x) => x.date === today) ? "yes" : "no") + "." +
+      "\nActive desires:\n" + (A.length ? A.map(line).join("\n") : "- none yet; start with a clarity session") +
+      (parked.length ? "\nParked: " + parked.map((d) => "#" + d.id + " " + d.text).join("; ") : "") + (done.length ? "\nAchieved: " + done.map((d) => d.text + " (" + d.achieved + ")").join("; ") : "");
+  }
+  function visStart(kind) {
+    if (busy) return;
+    const V = vision(); document.querySelectorAll(".vis-btn").forEach((x) => x.remove()); document.querySelectorAll("dialog[open]").forEach((x) => x.close());
+    V.mode = true; if (kind === "practice") V.offered = todayStr(); save(); renderVisBar(); unlockSpeech(); lastInputVoice = false;
+    const msgs = {
+      clarity: "[Manifesting: clarity session, started from the app] Start a clarity session with me. Follow the clarity steps in order, one question at a time, and wait for my answer each time. Begin with the desire inventory: a short greeting and your first question.",
+      practice: "[Manifesting: daily practice, started from the app] Lead my five-minute daily practice now for my top desires, one step at a time, waiting for me after each step.",
+      deepen: "[Manifesting: belief work, started from the app] Pick the active desire with the lowest belief rating, or one without a rating, and help me work through what keeps me from fully believing it, one question at a time."
+    };
+    ask(msgs[kind] || msgs.clarity, false, { hidden: true });
+  }
+  function visOffer() {
+    const V = vision(); if (busy || !V.daily || !visTop().length || document.querySelector(".vis-btn")) return;
+    if (V.offered === todayStr() || V.practice.some((x) => x.date === todayStr()) || new Date().getHours() < 6 || inQuiet(coach())) return;
+    const b = document.createElement("button"); b.className = "btn primary vis-btn"; b.style.alignSelf = "flex-start";
+    b.innerHTML = "🎯 <span>Your 5-minute practice is ready. Tap to begin.</span>"; b.onclick = () => visStart("practice");
+    const empty = logEl.querySelector(".empty"); if (empty) empty.remove(); logEl.append(b); scrollDown();
+  }
+  function renderVisBar() {
+    const bar = $("visBar"); if (!bar) return; const on = !!(state.vision && state.vision.mode); bar.hidden = !on;
+  }
+  function renderVision() {
+    const box = $("visBody"); if (!box) return; box.innerHTML = "";
+    const V = vision(), A = visActive();
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    const btn = (label, fn, primary) => { const b = el("button", "btn" + (primary ? " primary" : ""), label); b.onclick = fn; return b; };
+    const tiles = el("div", "dqtiles");
+    [["Active desires", String(A.length)], ["Top three", String(visTop().length)], ["Practice streak", practiceStreak() + " day" + (practiceStreak() === 1 ? "" : "s")], ["Achieved", String(V.desires.filter((d) => d.status === "achieved").length)]].forEach(([k, v]) => { const t = el("div", "dqtile"); t.append(el("small", "", k), el("strong", "", v)); tiles.append(t); });
+    box.append(tiles);
+    const row = el("div", "addrow");
+    row.append(btn(A.length ? "Clarity session" : "Start your first clarity session", () => visStart("clarity"), true));
+    if (visTop().length) row.append(btn("Daily practice", () => visStart("practice")));
+    if (A.length) row.append(btn("Work on belief", () => visStart("deepen")));
+    box.append(row);
+    const order = A.slice().sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0));
+    if (!A.length) box.append(el("p", "empty-note", "No desires yet. A clarity session walks you through every area of life, finds the want behind each want, and turns your top three into clear, dated goals you believe in."));
+    order.forEach((d) => {
+      const c = el("div", "viscard" + (d.top ? " top" : ""));
+      c.append(el("div", "vis-area", (d.top ? "★ TOP · " : "") + d.area + (d.by ? " · by " + fmtDateY(d.by) : "")), el("div", "vis-text", d.text));
+      if (d.core) c.append(el("div", "vis-line", "The want behind it: " + d.core));
+      if (d.why) c.append(el("div", "vis-line", "Why it matters: " + d.why));
+      if (d.measure) c.append(el("div", "vis-line", "How I'll know: " + d.measure));
+      if (d.identity) c.append(el("div", "vis-identity", "“" + d.identity + "”"));
+      if (d.belief) { const m = el("div", "vis-belief"); const bar = el("div"); bar.style.width = (d.belief * 10) + "%"; m.append(bar); c.append(el("small", "", "Belief " + d.belief + "/10"), m); }
+      (d.obstacles || []).forEach((o) => c.append(el("div", "vis-plan", (o.kind === "inner" ? "Inner: " : "Outer: ") + o.text + (o.plan ? " → " + o.plan : ""))));
+      const act = el("div", "sug-act");
+      act.append(btn(d.top ? "Remove from top three" : "Make top three", () => { if (!d.top && visTop().length >= 3) { note("You already have three top desires. Remove one first."); return; } d.top = !d.top; save(); renderVision(); }),
+        btn("Achieved", () => { d.status = "achieved"; d.top = false; d.achieved = todayStr(); save(); renderVision(); note("🎉 Achieved: " + d.text); }),
+        btn("Park", () => { d.status = "parked"; d.top = false; save(); renderVision(); }),
+        btn("Delete", () => { if (!confirm("Delete \"" + d.text + "\"?")) return; V.desires = V.desires.filter((x) => x !== d); save(); renderVision(); }));
+      c.append(act); box.append(c);
+    });
+    const parked = V.desires.filter((d) => d.status === "parked"), done = V.desires.filter((d) => d.status === "achieved");
+    if (parked.length) { const pd = el("details", "fbdet"); pd.append(el("summary", "", "Parked for later (" + parked.length + ")")); parked.forEach((d) => { const r = el("div", "siterow"); const m = el("div", "sitemid"); m.append(el("strong", "", d.text), el("small", "", d.area)); r.append(m, btn("Bring back", () => { d.status = "active"; save(); renderVision(); })); pd.append(r); }); box.append(pd); }
+    if (done.length) { const ad = el("details", "fbdet"); ad.append(el("summary", "", "Achieved (" + done.length + ")")); done.forEach((d) => ad.append(el("div", "vis-line", "🎉 " + d.text + " · " + d.achieved))); box.append(ad); }
+    const sd = el("details", "fbdet"); sd.append(el("summary", "", "Settings"));
+    const bal = el("select"); [["inner", "Lean toward the inner game"], ["even", "Even balance"], ["outer", "Lean toward practical steps"]].forEach(([k, v]) => bal.append(new Option(v, k))); bal.value = V.balance || "even"; bal.onchange = () => { V.balance = bal.value; save(); };
+    const br = el("div", "coachrow"); br.append(el("span", "", "Balance"), bal); sd.append(br);
+    const dl = el("label", "check"); const dc = el("input"); dc.type = "checkbox"; dc.checked = V.daily !== false; dc.onchange = () => { V.daily = dc.checked; save(); }; dl.append(dc, document.createTextNode(" Offer my daily practice when I open DOT")); sd.append(dl);
+    box.append(sd);
   }
 
   // ---------- silver buying windows and premium ----------
@@ -3713,6 +3867,14 @@ Quizzes on a book in progress cover only what he says he has read. Never read th
 His watchlist: ${s.watchlist || "none"}. ${Object.keys(s.shares || {}).length ? "He has entered share counts for: " + Object.keys(s.shares).join(", ") + "." : "He has not entered share counts."}
 When he asks how his stocks are doing, call get_stocks and give each symbol's price and daily change briefly, then a one-line summary with the biggest mover, and portfolio value if share counts exist. Mention when the market is closed. To explain a move, use get_stock_news. Never predict prices.`,
 
+      `MANIFESTING MODE
+${name} uses you as his manifesting coach: helping him get completely clear on what he truly desires, believe it is possible, and move toward it. Keep it grounded in practical psychology and neuroscience, with no faith framing and no claims about energy, vibration, or the universe delivering things. Balance the inner game (desire, belief, feeling, identity) with practical steps (specific goals, plans, daily action); if a session drifts too far into feelings without action, bring it back to the next step, and if it turns mechanical, ask how it feels to picture it done.
+${visionForPrompt()}
+Turn mode on with a final line VISION_MODE: on when he asks for manifesting mode, and off with VISION_MODE: off when he says he is done. While in this mode, drop the sardonic humor, ask one question at a time, reflect back what he said in a sentence, and help him find his own answers before offering yours.
+CLARITY SESSION, in order, one step at a time: 1) Desire inventory: go through Money, Health, Family, Work and legacy, Personal growth, and Lifestyle, and ask what he truly wants in each, without judging. 2) The want behind the want: for each desire ask "And what would that give you?" until you reach the core. 3) His or borrowed: help him separate what he desires from what he feels he should want. 4) Conflicts and trade-offs: name desires that pull against each other and ask what he will give up for each. 5) Top three: he chooses what matters most now; park the rest. 6) Make each top desire vivid and measurable: what exactly, by when, how he will know it is real, what it will mean and feel like, and the kind of man who has it, which becomes his identity statement. 7) Belief check: "From 1 to 10, how much do you believe this is possible?" Below 7, work through the limiting belief: name it, test it against evidence from his own life, and replace it with a true, useful belief, or adjust the goal until he can commit fully. Then 8) a plan: his main outer obstacle and main inner obstacle, each with an if-then plan, and one small first win for this week.
+DAILY PRACTICE, about five minutes, one step at a time: briefly feel one top desire as already done; say his identity statement; mentally rehearse today's step toward it; commit to one action today; one line of gratitude for yesterday's progress. Then add VISION_PRACTICE: done | today's action.
+Record with final lines, never read aloud: VISION_DESIRE: area | clear statement | the want behind it | how he will know | target date YYYY-MM-DD | identity statement | belief 1-10 | why it matters and how it will feel (use exactly the same statement text to update one later); VISION_TOP: id, id, id; VISION_UPDATE: id | statement, core, measure, by, identity, belief, why, or area | new value; VISION_OBSTACLE: id | inner or outer | obstacle | if-then plan; VISION_PARK: id; VISION_ACHIEVED: id; VISION_ACTIVATE: id. When he commits to a dated action, also add a COACH_COMMIT line so it appears in his Sunday coaching. Use only what he actually says; never invent desires, numbers, or dates for him.`,
+
       `DAILY BIBLE QUESTION
 Each day you ask ${name} one question and correct his answer from Scripture.
 ${dqForPrompt()}
@@ -3857,7 +4019,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       if (stackNew !== null && !isNaN(stackNew)) state.settings.stackOz = stackNew;
       recordSilver(data.metals);
       const listChanges = [], opens = [], maps = [];
-      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|MAP|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
+      reply = reply.replace(/^\s*(TODO_ADD|TODO_DONE|TODO_UNDONE|TODO_DELETE|NOTE_DELETE|NOTE|DEBT_ADD|DEBT_PAY|DEBT_BALANCE|DEBT_TERMS|DEBT_PLAN|DEBT_DELETE|DEBT_DUE|BILL_ADD|BILL_PAID|BILL_DELETE|BILL_EDIT|FBANK_CONTRIB|FBANK_REQUEST|FBANK_APPROVE|FBANK_DECLINE|FBANK_FUND|FBANK_PAY|FBANK_AFR|DATE_ADD|DATE_EDIT|DATE_DELETE|DATE_LEAD|SILVER_WINDOW|SILVER_PREMIUM|SILVER_GOAL|OPEN_URL|SITE_ADD|SITE_DELETE|COACH_COMMIT|COACH_DONE|COACH_DROP|COACH_LOG|DQ_RESULT|MAP|VISION_MODE|VISION_DESIRE|VISION_TOP|VISION_UPDATE|VISION_OBSTACLE|VISION_PARK|VISION_ACHIEVED|VISION_ACTIVATE|VISION_PRACTICE|WRITE_BOOK_ADD|WRITE_FOCUS_OFF|WRITE_FOCUS|WRITE_SUMMARY|WRITE_STATUS|WRITE_CHAPTER_ADD|WRITE_STYLE|WRITE_NOTE|WRITE_STAGE|WRITE_CHECK|WRITE_DETAILS|BOOK_ADD|BOOK_START|BOOK_PROGRESS|BOOK_DONE|BOOK_SKIP|BOOK_REMOVE|BOOK_CHECK|BOOK_REVIEWED|PLAYBOOK|TIMER_START|TIMER_STOP|TIMER_ADD):\s*(.*)$/gim, (m, cmd, arg) => {
         const C = cmd.toUpperCase();
         if (C.startsWith("TIMER_")) {
           let tm = null;
@@ -3867,7 +4029,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
           if (tm) listChanges.push(tm);
           return "";
         }
-        const msg = C === "MAP" ? applyMapCommand(arg.trim(), maps) : C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim())
+        const msg = C === "VISION_PRACTICE" ? applyPracticeCommand(arg.trim()) : C.startsWith("VISION_") ? applyVisionCommand(C, arg.trim()) : C === "MAP" ? applyMapCommand(arg.trim(), maps) : C === "DQ_RESULT" ? applyDqCommand(C, arg.trim()) : C.startsWith("COACH_") ? applyCoachCommand(C, arg.trim()) : (C === "OPEN_URL" || C.startsWith("SITE_")) ? applySiteCommand(C, arg.trim(), opens) : C.startsWith("WRITE_") ? applyWriteCommand(C, arg.trim()) : C.startsWith("SILVER_") ? applySilverCommand(C, arg.trim()) : C.startsWith("DATE_") ? applyDateCommand(C, arg.trim()) : C.startsWith("FBANK_") ? applyFbankCommand(C, arg.trim()) : (C === "DEBT_DUE" || C.startsWith("BILL_")) ? applyBillCommand(C, arg.trim()) : C.startsWith("DEBT_") ? applyDebtCommand(C, arg.trim())
           : (C.startsWith("BOOK_") || C === "PLAYBOOK") ? applyBookCommand(C, arg.trim()) : applyListCommand(C, arg.trim());
         if (msg) listChanges.push(msg);
         return "";
@@ -3887,6 +4049,7 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
       memos.forEach((f) => { const p = document.createElement("p"); p.className = "msg memo"; p.textContent = "Saved to memory: " + f; logEl.append(p); });
       epMsgs.forEach((t) => listChanges.push(t));
       listChanges.forEach((t) => { const p = document.createElement("p"); p.className = "msg memo"; p.textContent = t; logEl.append(p); });
+      try { renderVisBar(); } catch (e) {}
       if (listChanges.length) { renderList(); renderDebts(); dueBadge(); try { renderFbank(); } catch (e) {} try { renderWriting(); renderWrBar(); } catch (e) {} }
       scrollDown();
       const spokenPart = splitBlocks(reply).spoken;
@@ -4446,6 +4609,15 @@ Your replies are spoken aloud. ${["Keep answers very short: one or two sentences
     d.addEventListener("pointerdown", (e) => { downOutside = e.target === d && outside(e) && !(document.activeElement && d.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); });
     d.addEventListener("click", (e) => { const ok = downOutside && e.target === d && outside(e); downOutside = false; if (ok) d.close(); });
   }
+  const visDlg = $("visDlg");
+  $("visBtn").onclick = () => { renderVision(); visDlg.showModal(); };
+  $("visClose").onclick = () => visDlg.close();
+  backdropClose(visDlg);
+  $("visOpen").onclick = () => { renderVision(); visDlg.showModal(); };
+  $("visPractice").onclick = () => visStart("practice");
+  $("visExit").onclick = () => { vision().mode = false; save(); renderVisBar(); note("Manifesting mode off."); };
+  setTimeout(() => { try { renderVisBar(); visOffer(); } catch (e) {} }, 3500);
+  setInterval(() => { try { if (!document.hidden) visOffer(); } catch (e) {} }, 15 * 60000);
   const wrDlg = $("wrDlg");
   $("wrBtn").onclick = () => { const f = writing().focus; wrBookId = f ? f.book : null; wrEdit = null; renderWriting(); wrDlg.showModal(); };
   $("wrClose").onclick = () => wrDlg.close();
